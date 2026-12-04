@@ -1,0 +1,8 @@
+{
+  "name": "mahadev-health-care",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "python app.py"
+  }
+}

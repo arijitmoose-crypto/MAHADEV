@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ app_title }} – {{ app_subtitle }} | {{ brand_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <span class="brand-kicker">Powered by {{ brand_name }}</span>
+        <h1 class="brand-title">{{ app_title }}</h1>
+        <p class="brand-subtitle">{{ app_subtitle }}</p>
+      </div>
+      <div class="header-actions">
+        <div id="profile-summary-pill" class="status-pill" aria-live="polite">
+          Profile: General View (All fields optional)
+        </div>
+        <button
+          type="button"
+          id="toggle-profile-btn"
+          class="btn btn-secondary"
+          aria-expanded="true"
+          aria-controls="profile-panel"
+        >
+          Hide / Edit Profile
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="safety-strip" role="region" aria-label="Educational scope and data integrity notice">
+    <div class="container safety-strip-inner">
+      <p>
+        <strong>Educational &amp; Clinical Boundary:</strong> Grounded in general public-health
+        guidance (WHO / ICMR-NIN). Never diagnoses, prescribes, promises weight loss, or replaces a
+        physician, Registered Dietitian, obstetrician, or adapted-movement specialist.
+      </p>
+      <p>
+        <strong>No Invented Prices or Stock:</strong> Regional items are <em>typical regional examples</em>
+        unless selected by you as available near you.
+      </p>
+    </div>
+  </div>
+
+  <main id="main-content" class="container main-shell">
+    <!-- Interactive Profile & Controls Panel -->
+    <section id="profile-panel" class="profile-panel" aria-labelledby="profile-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="profile-heading">Personalize Your Educational Guide (Every Field Optional)</h2>
+          <p class="muted-text">
+            Skip any question you prefer not to share, or edit anytime. Sensitive health notes are
+            kept temporary unless you explicitly choose to remember them.
+          </p>
+        </div>
+        <div class="panel-header-actions">
+          <button type="button" id="skip-all-btn" class="btn btn-outline btn-sm">
+            Skip Profile &amp; Explore
+          </button>
+          <button type="button" id="reset-prefs-btn" class="btn btn-ghost btn-sm">
+            Reset All
+          </button>
+        </div>
+      </div>
+
+      <form id="profile-form" novalidate>
+        <div class="profile-grid">
+          <!-- 1. Location & Season -->
+          <fieldset class="pref-card">
+            <legend>1. Location &amp; Season (Optional)</legend>
+            <div class="geo-action-row">
+              <button type="button" id="use-location-btn" class="btn btn-secondary btn-sm">
+                Use My Location (Permission Required)
+              </button>
+              <span id="geo-status" class="geo-status" aria-live="polite"></span>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="loc-country">Country</label>
+                <select id="loc-country"><option value="">Skip / Any</option></select>
+              </div>
+              <div class="form-field">
+                <label for="loc-state">State / Region</label>
+                <select id="loc-state"><option value="">Skip / Any</option></select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="loc-district">District</label>
+                <select id="loc-district"><option value="">Skip / Any</option></select>
+              </div>
+              <div class="form-field">
+                <label for="loc-city">City / Village</label>
+                <select id="loc-city"><option value="">Skip / Any</option></select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="loc-custom-city">Custom City / Village</label>
+                <input type="text" id="loc-custom-city" maxlength="80" placeholder="Optional town or village">
+              </div>
+              <div class="form-field">
+                <label for="pref-season">Season</label>
+                <select id="pref-season">
+                  <option value="all_season">All Season / Any</option>
+                  <option value="summer">Summer</option>
+                  <option value="monsoon">Monsoon</option>
+                  <option value="winter">Winter</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 2. Lifestyle, Age & Occupation -->
+          <fieldset class="pref-card">
+            <legend>2. Lifestyle, Age &amp; Cooking Setup (Optional)</legend>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="pref-lifestyle">Lifestyle / Group</label>
+                <select id="pref-lifestyle"></select>
+              </div>
+              <div class="form-field">
+                <label for="pref-age-group">Age Group</label>
+                <select id="pref-age-group">
+                  <option value="unspecified">Skip / Any</option>
+                  <option value="child">Child</option>
+                  <option value="teenager">Teenager</option>
+                  <option value="adult" selected>Adult</option>
+                  <option value="older_adult">Older Adult / Senior</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="pref-occupation">Occupation / Daily Routine</label>
+                <input type="text" id="pref-occupation" maxlength="60" placeholder="e.g., Teacher, Farmer, Student">
+              </div>
+              <div class="form-field">
+                <label for="pref-budget">Food Budget Comfort</label>
+                <select id="pref-budget">
+                  <option value="budget_friendly">Budget-Friendly / Everyday Staples</option>
+                  <option value="moderate">Moderate Pantry</option>
+                  <option value="flexible">Flexible</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="pref-facility">Cooking Facilities</label>
+                <select id="pref-facility">
+                  <option value="full_kitchen">Full Kitchen</option>
+                  <option value="basic_stove">Basic Stove / Induction</option>
+                  <option value="minimal_nocook">Hostel / Minimal / No-Cook</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="pref-cook-time">Cooking Time Available</label>
+                <select id="pref-cook-time">
+                  <option value="under_15">Under 15 mins</option>
+                  <option value="15_to_30" selected>15–30 mins</option>
+                  <option value="30_plus">30+ mins</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- 3. Food Preferences, Allergies & Local Availability -->
+          <fieldset class="pref-card">
+            <legend>3. Food Habits &amp; Foods Near You (Optional)</legend>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="pref-diet">Food Preference</label>
+                <select id="pref-diet"></select>
+              </div>
+              <div class="form-field">
+                <label for="pref-cultural-notes">Cultural / Religious Notes</label>
+                <input type="text" id="pref-cultural-notes" maxlength="100" placeholder="Optional (e.g., fasting days)">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="field-label">Allergies / Intolerances (Excluded Automatically)</span>
+              <div id="allergens-group" class="checkbox-grid"></div>
+            </div>
+
+            <div class="form-field">
+              <label for="pref-avoidances">Other Foods Avoided (comma-separated)</label>
+              <input type="text" id="pref-avoidances" placeholder="e.g., brinjal, spicy food">
+            </div>
+
+            <div class="form-field">
+              <span class="field-label">Select Foods Available Near You</span>
+              <div class="custom-food-adder">
+                <label for="custom-local-food" class="sr-only">Add custom local food</label>
+                <input type="text" id="custom-local-food" maxlength="60" placeholder="Add local food you can obtain...">
+                <button type="button" id="add-local-food-btn" class="btn btn-secondary btn-sm">+ Add</button>
+              </div>
+              <div id="custom-food-tags" class="tag-list"></div>
+              <div id="available-foods-checklist" class="obtainable-checklist"></div>
+              <label class="check-option strict-toggle">
+                <input type="checkbox" id="pref-strict-available">
+                <span><strong>Only use foods I selected above</strong> (Foods Available Near You mode)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- 4. Activity, Mobility, Equipment & Health Awareness -->
+          <fieldset class="pref-card">
+            <legend>4. Movement Context &amp; Health Awareness (Optional)</legend>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="pref-activity-level">Current Daily Activity Level</label>
+                <select id="pref-activity-level">
+                  <option value="sedentary">Mostly Sedentary</option>
+                  <option value="light" selected>Light Daily Activity</option>
+                  <option value="moderate">Moderate Active</option>
+                  <option value="heavy_active">Heavy Physical / Outdoor Work</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="pref-mobility">Mobility &amp; Space</label>
+                <select id="pref-mobility">
+                  <option value="full_mobility">Full Mobility</option>
+                  <option value="small_home_space">Small Home / Indoor Space</option>
+                  <option value="joint_sensitive">Joint-Sensitive / Low-Impact</option>
+                  <option value="seated_adapted">Seated / Wheelchair / Adapted</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="pref-equipment">Exercise Equipment</label>
+                <select id="pref-equipment">
+                  <option value="no_equipment">No Equipment</option>
+                  <option value="basic_home">Basic Home Items / Mat / Chair</option>
+                  <option value="bands_dumbbells">Resistance Bands / Dumbbells</option>
+                  <option value="gym_access">Gym Access</option>
+                  <option value="adaptive_seated">Adaptive / Seated Support</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="pref-ex-time">Time for Exercise</label>
+                <select id="pref-ex-time">
+                  <option value="10_min">Around 10 mins</option>
+                  <option value="20_min" selected>Around 15–20 mins</option>
+                  <option value="30_plus_min">25–30+ mins</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <span class="field-label">Preferred Activities</span>
+              <div id="preferred-activities-group" class="checkbox-grid"></div>
+            </div>
+
+            <div class="form-field">
+              <span class="field-label">Health Awareness Contexts (Triggers Clinical Boundaries, Not Diets)</span>
+              <div id="health-contexts-group" class="checkbox-grid">
+                <label class="check-option"><input type="checkbox" name="health_contexts" value="diabetes_awareness"><span>Diabetes Awareness</span></label>
+                <label class="check-option"><input type="checkbox" name="health_contexts" value="kidney_awareness"><span>Kidney Health Awareness</span></label>
+                <label class="check-option"><input type="checkbox" name="health_contexts" value="pregnancy_complications"><span>Pregnancy / Complications</span></label>
+                <label class="check-option"><input type="checkbox" name="health_contexts" value="anaemia_awareness"><span>Anaemia Awareness</span></label>
+                <label class="check-option"><input type="checkbox" name="health_contexts" value="heart_bp_awareness"><span>Heart / BP Awareness</span></label>
+                <label class="check-option"><input type="checkbox" name="health_contexts" value="bone_health"><span>Bone Health</span></label>
+                <label class="check-option"><input type="checkbox" name="health_contexts" value="disability_adapted"><span>Disability / Adapted Needs</span></label>
+              </div>
+            </div>
+
+            <div class="privacy-optin-box">
+              <label class="check-option">
+                <input type="checkbox" id="pref-remember-health">
+                <span>Remember optional health contexts on this device (unchecked = temporary for this visit only)</span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="primary-actions-bar">
+          <button type="button" id="btn-gen-food" class="btn btn-primary">Generate Educational Food Guide</button>
+          <button type="button" id="btn-gen-exercise" class="btn btn-primary">Generate Exercise Guide</button>
+          <button type="button" id="btn-build-planner" class="btn btn-secondary">Build Daily Planner</button>
+          <button type="button" id="btn-edit-reset" class="btn btn-outline">Edit / Reset Preferences</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="tabs-nav" role="tablist" aria-label="Application sections">
+      <button type="button" role="tab" id="tab-btn-food" class="tab-btn active" aria-selected="true" aria-controls="panel-food" data-tab="food">Food Guide</button>
+      <button type="button" role="tab" id="tab-btn-exercise" class="tab-btn" aria-selected="false" aria-controls="panel-exercise" data-tab="exercise">Exercise Guide</button>
+      <button type="button" role="tab" id="tab-btn-calculators" class="tab-btn" aria-selected="false" aria-controls="panel-calculators" data-tab="calculators">Calculators &amp; Live Timer</button>
+      <button type="button" role="tab" id="tab-btn-planner" class="tab-btn" aria-selected="false" aria-controls="panel-planner" data-tab="planner">Daily Food &amp; Fitness Planner</button>
+      <button type="button" role="tab" id="tab-btn-explorer" class="tab-btn" aria-selected="false" aria-controls="panel-explorer" data-tab="explorer">Local Explorer &amp; Substitutions</button>
+      <button type="button" role="tab" id="tab-btn-health" class="tab-btn" aria-selected="false" aria-controls="panel-health" data-tab="health">11 Health-Need Guides</button>
+    </nav>
+
+    <div id="live-status" class="live-status" role="status" aria-live="polite"></div>
+
+    <!-- TAB 1: EDUCATIONAL FOOD GUIDE -->
+    <section id="panel-food" role="tabpanel" aria-labelledby="tab-btn-food" class="tab-panel active">
+      <div id="food-provenance-banner" class="provenance-banner"></div>
+      <div id="food-clinical-warnings" class="clinical-notices-stack"></div>
+      <article id="balanced-plate-box" class="plate-card"></article>
+      <div id="food-meals-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 2: SAFETY-FIRST EXERCISE GUIDE -->
+    <section id="panel-exercise" role="tabpanel" aria-labelledby="tab-btn-exercise" class="tab-panel" hidden>
+      <div id="exercise-safety-banner" class="provenance-banner"></div>
+      <div id="exercise-clinical-notices" class="clinical-notices-stack"></div>
+      <div id="exercise-cards-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- TAB 3: CALCULATORS & LIVE INDIVIDUAL EXERCISE TIMER -->
+    <section id="panel-calculators" role="tabpanel" aria-labelledby="tab-btn-calculators" class="tab-panel" hidden>
+      <div class="provenance-banner">
+        <strong>Privacy &amp; Respect Guarantee:</strong> Optional height and weight inputs are
+        calculated without server storage. BMI never measures personal worth, and no weight-loss
+        promises or calorie starvation targets are ever made.
+      </div>
+
+      <div class="calculators-grid">
+        <!-- Educational BMI Calculator -->
+        <article class="card" aria-labelledby="bmi-heading">
+          <h2 id="bmi-heading" class="card-section-title">Educational BMI Calculator</h2>
+          <p class="muted-text">Supports Metric (kg, cm) or Imperial (lbs, ft/in). Completely optional.</p>
+
+          <form id="bmi-form" class="stacked-form" novalidate>
+            <div class="form-field">
+              <label for="bmi-unit">Unit System</label>
+              <select id="bmi-unit">
+                <option value="metric">Metric (kg, cm)</option>
+                <option value="imperial">Imperial (lbs, ft / in)</option>
+              </select>
+            </div>
+
+            <div id="bmi-metric-fields" class="form-row-2">
+              <div class="form-field">
+                <label for="bmi-weight-kg">Weight (kg)</label>
+                <input type="number" id="bmi-weight-kg" min="15" max="350" step="0.5" placeholder="e.g., 64">
+              </div>
+              <div class="form-field">
+                <label for="bmi-height-cm">Height (cm)</label>
+                <input type="number" id="bmi-height-cm" min="50" max="260" step="0.5" placeholder="e.g., 165">
+              </div>
+            </div>
+
+            <div id="bmi-imperial-fields" class="form-row-3" hidden>
+              <div class="form-field">
+                <label for="bmi-weight-lbs">Weight (lbs)</label>
+                <input type="number" id="bmi-weight-lbs" min="30" max="770" step="0.5" placeholder="e.g., 141">
+              </div>
+              <div class="form-field">
+                <label for="bmi-height-ft">Height (ft)</label>
+                <input type="number" id="bmi-height-ft" min="2" max="8" step="1" placeholder="5">
+              </div>
+              <div class="form-field">
+                <label for="bmi-height-in">Height (in)</label>
+                <input type="number" id="bmi-height-in" min="0" max="11.9" step="0.5" placeholder="5">
+              </div>
+            </div>
+
+            <div class="calc-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Calculate BMI Reference</button>
+              <button type="button" id="bmi-clear-btn" class="btn btn-outline btn-sm">Skip / Clear</button>
+            </div>
+          </form>
+
+          <div id="bmi-result-box" class="calc-output"></div>
+        </article>
+
+        <!-- Step & Exercise Duration Calculator -->
+        <article class="card" aria-labelledby="dur-heading">
+          <h2 id="dur-heading" class="card-section-title">Step &amp; Exercise Duration Calculator</h2>
+          <p class="muted-text">Estimate comfortable session minutes, warm-up/cool-down, and step-equivalents.</p>
+
+          <form id="duration-form" class="stacked-form" novalidate>
+            <div class="form-field">
+              <label for="dur-activity">Individual Exercise / Activity</label>
+              <select id="dur-activity"></select>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="dur-intensity">Intensity / Pace</label>
+                <select id="dur-intensity">
+                  <option value="gentle">Gentle / Conversational</option>
+                  <option value="moderate" selected>Moderate Steady</option>
+                  <option value="vigorous">Vigorous (Experienced)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="dur-fitness">Current Fitness Level</label>
+                <select id="dur-fitness">
+                  <option value="sedentary">Sedentary / Restarting</option>
+                  <option value="light" selected>Light Daily Activity</option>
+                  <option value="moderate">Moderate Active</option>
+                  <option value="heavy_active">Very Active</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="calc-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Calculate Duration &amp; Steps</button>
+            </div>
+          </form>
+
+          <div id="duration-result-box" class="calc-output"></div>
+        </article>
+      </div>
+
+      <!-- Live Individual Exercise Timer & Today's Activity Log -->
+      <article class="card timer-dashboard" aria-labelledby="live-timer-heading">
+        <div class="section-heading-row">
+          <div>
+            <h2 id="live-timer-heading" class="card-section-title">Live Individual Exercise Timer &amp; Step Counter</h2>
+            <p class="muted-text">
+              Track how long you spend on an individual exercise in real time alongside estimated steps.
+            </p>
+          </div>
+          <button type="button" id="clear-activity-log-btn" class="btn btn-ghost btn-sm">
+            Clear Today's Log
+          </button>
+        </div>
+
+        <div class="timer-grid">
+          <div class="timer-controls-panel">
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="timer-activity-select">Selected Exercise</label>
+                <select id="timer-activity-select"></select>
+              </div>
+              <div class="form-field">
+                <label for="timer-target-minutes">Target Minutes (optional)</label>
+                <input type="number" id="timer-target-minutes" min="0" max="180" step="1" value="15">
+              </div>
+            </div>
+
+            <div class="timer-metrics-row">
+              <div class="metric-tile">
+                <span class="metric-label">Elapsed Time</span>
+                <span id="timer-elapsed-display" class="metric-value">00:00:00</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Remaining Target</span>
+                <span id="timer-remaining-display" class="metric-value">00:15:00</span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Est. Steps Accumulated</span>
+                <span id="timer-steps-display" class="metric-value">0</span>
+              </div>
+            </div>
+
+            <div id="timer-completion-alert" class="clinical-notice" hidden></div>
+
+            <div class="timer-btn-row">
+              <button type="button" id="timer-start-btn" class="btn btn-primary">Start</button>
+              <button type="button" id="timer-pause-btn" class="btn btn-secondary">Pause</button>
+              <button type="button" id="timer-complete-btn" class="btn btn-outline">Complete / Log Session</button>
+              <button type="button" id="timer-reset-btn" class="btn btn-ghost">Reset</button>
+            </div>
+          </div>
+
+          <div class="activity-log-panel">
+            <h3>Today's Exercise Activity Log</h3>
+            <div id="activity-log-list" class="activity-log-list"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE DAILY FOOD & FITNESS PLANNER -->
+    <section id="panel-planner" role="tabpanel" aria-labelledby="tab-btn-planner" class="tab-panel" hidden>
+      <div id="planner-disclaimer-banner" class="clinical-notice"></div>
+      <div id="planner-timeline-grid" class="planner-timeline"></div>
+      <div class="boundaries-grid">
+        <article id="planner-hydration-card" class="card"></article>
+        <article id="planner-sleep-card" class="card"></article>
+      </div>
+    </section>
+
+    <!-- TAB 5: LOCAL FOOD EXPLORER & SMART SUBSTITUTIONS -->
+    <section id="panel-explorer" role="tabpanel" aria-labelledby="tab-btn-explorer" class="tab-panel" hidden>
+      <div id="explorer-market-banner" class="provenance-banner"></div>
+      <section class="content-block">
+        <h2>Foods Available Near You (Selected by You)</h2>
+        <div id="explorer-available-grid" class="cards-grid"></div>
+      </section>
+      <section class="content-block">
+        <h2>Typical Regional &amp; Seasonal Examples</h2>
+        <div id="explorer-regional-grid" class="cards-grid"></div>
+      </section>
+      <section class="content-block">
+        <h2>Smart Food Substitution Engine (Honest Nutritional Comparisons)</h2>
+        <div id="substitutions-grid" class="cards-grid"></div>
+      </section>
+    </section>
+
+    <!-- TAB 6: 11 HEALTH-NEED EDUCATIONAL GUIDES -->
+    <section id="panel-health" role="tabpanel" aria-labelledby="tab-btn-health" class="tab-panel" hidden>
+      <div class="boundaries-grid" id="education-boundaries-grid"></div>
+      <section class="content-block">
+        <h2>11 Dedicated Health-Need Educational Guides</h2>
+        <p class="muted-text">Select any topic below to view general public-health education and clinical care warnings.</p>
+        <div id="health-topic-pills" class="topic-pills" role="group" aria-label="Health education topics"></div>
+        <article id="health-topic-detail" class="card topic-detail-card"></article>
+      </section>
+      <section class="content-block">
+        <h2>Core Safety &amp; Cultural Respect Commitments</h2>
+        <div id="safety-principles-grid" class="cards-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>{{ app_title }} – {{ app_subtitle }}</strong> · Powered by <strong>{{ brand_name }}</strong>
+        <p class="muted-text">
+          Educational wellness &amp; physical-activity literacy only. Never diagnoses, prescribes, or
+          replaces qualified healthcare, dietetic, obstetric, or adapted-movement professionals.
+        </p>
+      </div>
+      <div class="footer-meta">Curated Reference Mode · Zero Invented Prices/Stock</div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
