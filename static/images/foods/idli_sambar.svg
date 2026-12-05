@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Steamed Idli and Sambar">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8f5e9"/>
+      <stop offset="100%" stop-color="#d2ebd9"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#114440" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="400" height="250" rx="14" fill="url(#bg)"/>
+  <circle cx="345" cy="42" r="52" fill="#ffffff" fill-opacity="0.20"/>
+  <circle cx="48" cy="215" r="42" fill="#ffffff" fill-opacity="0.16"/>
+  <ellipse cx="200" cy="135" rx="128" ry="78" fill="#57a773" filter="url(#sh)"/><ellipse cx="200" cy="135" rx="118" ry="68" fill="#6dc088"/><circle cx="152" cy="125" r="28" fill="#fffdf7"/><circle cx="152" cy="125" r="23" fill="#f7f3e8"/><circle cx="200" cy="155" r="28" fill="#fffdf7"/><circle cx="200" cy="155" r="23" fill="#f7f3e8"/><circle cx="248" cy="118" r="30" fill="#d96b27"/><circle cx="248" cy="118" r="24" fill="#e88232"/><circle cx="242" cy="113" r="4" fill="#2e7d32"/><circle cx="256" cy="122" r="3.5" fill="#b71c1c"/>
+  <rect x="14" y="14" width="109" height="26" rx="13" fill="#114440" fill-opacity="0.88"/>
+  <text x="26" y="31" font-family="system-ui,Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#ffffff">South India</text>
+</svg>

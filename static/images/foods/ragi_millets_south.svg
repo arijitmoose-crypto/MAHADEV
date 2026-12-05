@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" role="img" aria-label="Ragi and Millets">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3ece4"/>
+      <stop offset="100%" stop-color="#e5d6c5"/>
+    </linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#114440" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="400" height="250" rx="14" fill="url(#bg)"/>
+  <circle cx="345" cy="42" r="52" fill="#ffffff" fill-opacity="0.20"/>
+  <circle cx="48" cy="215" r="42" fill="#ffffff" fill-opacity="0.16"/>
+  <circle cx="200" cy="135" r="72" fill="#ffffff" filter="url(#sh)"/><circle cx="200" cy="135" r="58" fill="#7c523c"/><circle cx="182" cy="125" r="26" fill="#6a422e"/><circle cx="220" cy="142" r="22" fill="#8d6048"/><circle cx="190" cy="118" r="3" fill="#e6c9a8"/><circle cx="210" cy="134" r="3" fill="#e6c9a8"/><path d="M275 85 Q295 115 275 145" stroke="#b8860b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="14" y="14" width="148" height="26" rx="13" fill="#114440" fill-opacity="0.88"/>
+  <text x="26" y="31" font-family="system-ui,Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#ffffff">Millets &amp; Grains</text>
+</svg>

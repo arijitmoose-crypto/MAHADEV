@@ -270,6 +270,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["diabetes_portion_pairing_note"],
         "preparation_ideas": "Steam rice-urad batter into soft idlis and pair with drumstick/pumpkin sambar (note: fermented batter is excluded when Jain mode is active).",
         "cultural_notes": "Cornerstone South Indian breakfast combining rice and lentils for balanced amino acids.",
+        "approx_calories": 280,
+        "serving_label": "2 idlis + 1 bowl sambar",
         "data_status": "typical_regional_example",
     },
     {
@@ -290,6 +292,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_phosphorus_note"],
         "preparation_ideas": "Prepare warm ragi porridge, ragi mudde with sambar, or little-millet vegetable upma.",
         "cultural_notes": "Traditional rain-fed South & Deccan millets recognized in ICMR-NIN dietary diversity guidance.",
+        "approx_calories": 260,
+        "serving_label": "1 medium bowl / 1 ragi mudde",
         "data_status": "typical_regional_example",
     },
     {
@@ -310,6 +314,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["diabetes_portion_pairing_note", "heart_sodium_note"],
         "preparation_ideas": "Serve boiled rice with pepper-cumin rasam, steamed poriyal vegetables, and plain homemade curd.",
         "cultural_notes": "Comforting everyday South Indian meal suited to warm climates and gentle digestion.",
+        "approx_calories": 350,
+        "serving_label": "1 bowl rice + rasam + curd",
         "data_status": "typical_regional_example",
     },
     {
@@ -330,6 +336,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_phosphorus_potassium_note"],
         "preparation_ideas": "Handful of roasted groundnuts as a no-cook snack or fresh coconut-roasted chana chutney.",
         "cultural_notes": "Affordable regional alternative to imported tree nuts (skip if peanut allergy applies).",
+        "approx_calories": 180,
+        "serving_label": "1 small handful / 2 tbsp chutney",
         "data_status": "typical_regional_example",
     },
     # --- NORTH INDIA ---
@@ -351,6 +359,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_protein_potassium_note"],
         "preparation_ideas": "Pair 2 soft whole-wheat phulkas with pressure-cooked moong or toor dal and seasonal sabzi.",
         "cultural_notes": "Foundational North Indian home meal; swap wheat for jowar/bajra if avoiding gluten.",
+        "approx_calories": 360,
+        "serving_label": "2 phulkas + 1 bowl dal",
         "data_status": "typical_regional_example",
     },
     {
@@ -371,6 +381,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_potassium_note"],
         "preparation_ideas": "Wash greens carefully, simmer with ginger and mild spices (omit onion/garlic for Jain preparation), and serve with makki or wheat roti.",
         "cultural_notes": "Beloved winter North Indian greens dish rich in seasonal micronutrients.",
+        "approx_calories": 160,
+        "serving_label": "1 medium bowl saag",
         "data_status": "typical_regional_example",
     },
     {
@@ -391,6 +403,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_potassium_note"],
         "preparation_ideas": "Use roasted kala chana for a zero-cook high-protein snack, or soak and simmer rajma with jeera and tomatoes (no onion/garlic needed for Jain style).",
         "cultural_notes": "Roasted chana requires no stove and travels easily for students, farmers, and workers.",
+        "approx_calories": 240,
+        "serving_label": "1 bowl rajma/chana or 40g roasted",
         "data_status": "typical_regional_example",
     },
     {
@@ -411,6 +425,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_phosphorus_potassium_note"],
         "preparation_ideas": "Ready-to-eat curd from pasteurized milk or whisked chaas with roasted cumin (no cooking needed).",
         "cultural_notes": "Naturally cooling everyday fermented dairy staple across India.",
+        "approx_calories": 110,
+        "serving_label": "1 small bowl curd / 1 glass chaas",
         "data_status": "typical_regional_example",
     },
     # --- EAST INDIA ---
@@ -432,6 +448,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["diabetes_portion_pairing_note"],
         "preparation_ideas": "No-cook snack: toss crisp muri with roasted chana, cucumber, and tomato (skip peanuts/mustard if allergic); or soak chira with banana and curd.",
         "cultural_notes": "Iconic hostel- and budget-friendly Eastern Indian staple needing little or no cooking.",
+        "approx_calories": 210,
+        "serving_label": "1 bowl muri/chira + chana",
         "data_status": "typical_regional_example",
     },
     {
@@ -452,6 +470,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["pregnancy_hygiene_note", "diabetes_portion_pairing_note"],
         "preparation_ideas": "Soak freshly cooked rice overnight in safe drinking water in a clean covered vessel; pair with roasted gram/dal and greens (avoid overnight soaking during pregnancy or strict Jain practice).",
         "cultural_notes": "Traditional rural summer meal across Bengal, Odisha, and Assam for outdoor workers and families.",
+        "approx_calories": 250,
+        "serving_label": "1 bowl soaked rice",
         "data_status": "typical_regional_example",
     },
     {
@@ -472,6 +492,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": [],
         "preparation_ideas": "Simmer peeled ridge gourd or bottle gourd with a spoon of ground sesame/poppy paste and turmeric (omit sesame if allergic).",
         "cultural_notes": "Gentle, nourishing above-ground gourd dish compatible with Jain and Bengali kitchens.",
+        "approx_calories": 140,
+        "serving_label": "1 bowl gourd curry",
         "data_status": "typical_regional_example",
     },
     {
@@ -492,6 +514,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["pregnancy_low_mercury_cooked_note"],
         "preparation_ideas": "Light turmeric-cumin stew (jhol) with ridge gourd or raw banana; cook fish thoroughly.",
         "cultural_notes": "Traditional everyday protein source in riverine and coastal regions.",
+        "approx_calories": 290,
+        "serving_label": "1 piece fish jhol + 1 bowl dal",
         "data_status": "typical_regional_example",
     },
     # --- WEST INDIA ---
@@ -513,6 +537,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": [],
         "preparation_ideas": "Hand-patted jowar or bajra flatbread served with besan pithla or moong dal and leafy greens.",
         "cultural_notes": "Resilient dryland millet staple celebrated across Maharashtra, Gujarat, and Rajasthan.",
+        "approx_calories": 320,
+        "serving_label": "1 bhakri + 1 bowl pithla/dal",
         "data_status": "typical_regional_example",
     },
     {
@@ -533,6 +559,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_protein_potassium_note"],
         "preparation_ideas": "Cook soft rice-moong khichdi in one pot (basic stove friendly), or sprout moth beans/moong for mild spiced usal (omit onion/garlic for Jain).",
         "cultural_notes": "One-pot khichdi is gentle, affordable, and adaptable to nearly any Indian kitchen.",
+        "approx_calories": 310,
+        "serving_label": "1 bowl khichdi / 2 theplas",
         "data_status": "typical_regional_example",
     },
     # --- NORTHEAST INDIA ---
@@ -554,6 +582,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_potassium_note"],
         "preparation_ideas": "Boil or lightly stir-fry seasonal greens and local beans with ginger and minimal oil; pair with steamed rice.",
         "cultural_notes": "Northeastern home cooking naturally highlights minimal-oil boiled greens and fresh herbs.",
+        "approx_calories": 270,
+        "serving_label": "1 bowl rice + boiled greens & beans",
         "data_status": "typical_regional_example",
     },
     {
@@ -574,6 +604,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_protein_potassium_note", "pregnancy_hygiene_note"],
         "preparation_ideas": "Simmer boiled soybeans or fermented bean paste into vegetable stews alongside rice and greens (skip if soy-allergic or following strict Jain avoidance of overnight fermentation).",
         "cultural_notes": "Deeply rooted protein tradition across Northeast Indian households.",
+        "approx_calories": 190,
+        "serving_label": "1 small bowl soybean stew",
         "data_status": "typical_regional_example",
     },
     # --- PAN-INDIA / EVERYDAY EGGS, FRUITS, HYDRATION ---
@@ -595,6 +627,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["pregnancy_well_cooked_note"],
         "preparation_ideas": "Hard-boil (takes under 12 minutes on a basic stove/kettle) or scramble with spinach and tomatoes.",
         "cultural_notes": "Cook yolks and whites firm for food safety, especially during pregnancy.",
+        "approx_calories": 155,
+        "serving_label": "2 boiled eggs / 1 bowl bhurji",
         "data_status": "typical_regional_example",
     },
     {
@@ -615,6 +649,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_potassium_note", "pregnancy_unripe_papaya_note"],
         "preparation_ideas": "Wash thoroughly and eat whole fresh ripe fruit (zero cooking needed); pair guava or citrus with iron-rich dal/greens meals.",
         "cultural_notes": "Local seasonal fruits provide vibrant nutrition without relying on costly imported produce.",
+        "approx_calories": 95,
+        "serving_label": "1 medium fruit / 1 cup",
         "data_status": "typical_regional_example",
     },
     {
@@ -635,6 +671,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["kidney_fluid_potassium_note", "heart_sodium_note"],
         "preparation_ideas": "Mix 2 spoons of roasted sattu in safe drinking water with lemon and roasted cumin (no stove required; go light on salt if monitoring blood pressure).",
         "cultural_notes": "Traditional zero-cook protein & hydration drink across Bihar, Bengal, UP, and active workplaces.",
+        "approx_calories": 130,
+        "serving_label": "1 glass sattu / nimbu pani",
         "data_status": "typical_regional_example",
     },
     {
@@ -655,6 +693,8 @@ REGIONAL_FOODS: list[dict[str, Any]] = [
         "clinical_considerations": ["pregnancy_hygiene_note", "kidney_potassium_note"],
         "preparation_ideas": "Soak and lightly steam moong sprouts (steaming recommended during pregnancy or sensitive digestion) and toss with grated cucumber and lemon.",
         "cultural_notes": "Versatile, low-cost protein snack adaptable for hostel rooms and family kitchens alike.",
+        "approx_calories": 150,
+        "serving_label": "1 bowl sprouted moong",
         "data_status": "typical_regional_example",
     },
 ]

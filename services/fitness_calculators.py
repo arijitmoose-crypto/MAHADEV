@@ -39,6 +39,72 @@ FITNESS_LEVEL_MULTIPLIERS: dict[str, float] = {
     "heavy_active": 1.15,
 }
 
+CALORIE_OCCUPATION_FACTORS: dict[str, dict[str, Any]] = {
+    "sedentary": {"mult": 1.25, "label": "Sedentary / Office Worker"},
+    "student": {"mult": 1.38, "label": "Student / Studying"},
+    "light": {"mult": 1.40, "label": "Light Daily Activity"},
+    "homemaker": {"mult": 1.45, "label": "Homemaker / Household Active"},
+    "moderate": {"mult": 1.58, "label": "Active / Gym User"},
+    "active_gym": {"mult": 1.58, "label": "Active / Gym User"},
+    "heavy_active": {"mult": 1.80, "label": "Farmer / Manual Labourer"},
+    "manual_labour": {"mult": 1.80, "label": "Farmer / Manual Labourer"},
+}
+
+AGE_BAND_CALORIE_REFERENCES: dict[str, dict[str, tuple[int, int]]] = {
+    "child": {
+        "sedentary": (1350, 1650),
+        "student": (1450, 1750),
+        "light": (1450, 1750),
+        "homemaker": (1500, 1800),
+        "moderate": (1600, 1950),
+        "active_gym": (1600, 1950),
+        "heavy_active": (1750, 2100),
+        "manual_labour": (1750, 2100),
+    },
+    "teenager": {
+        "sedentary": (1800, 2150),
+        "student": (1950, 2350),
+        "light": (1950, 2350),
+        "homemaker": (2000, 2400),
+        "moderate": (2200, 2650),
+        "active_gym": (2200, 2650),
+        "heavy_active": (2450, 2950),
+        "manual_labour": (2450, 2950),
+    },
+    "adult": {
+        "sedentary": (1700, 2100),
+        "student": (1850, 2250),
+        "light": (1900, 2300),
+        "homemaker": (1950, 2350),
+        "moderate": (2200, 2650),
+        "active_gym": (2200, 2650),
+        "heavy_active": (2600, 3200),
+        "manual_labour": (2600, 3200),
+    },
+    "older_adult": {
+        "sedentary": (1550, 1900),
+        "student": (1650, 2000),
+        "light": (1700, 2100),
+        "homemaker": (1750, 2150),
+        "moderate": (1900, 2300),
+        "active_gym": (1900, 2300),
+        "heavy_active": (2150, 2600),
+        "manual_labour": (2150, 2600),
+    },
+}
+
+SENSITIVE_CALORIE_CONTEXTS: set[str] = {
+    "diabetes_awareness",
+    "kidney_awareness",
+    "pregnancy_complications",
+    "pregnancy",
+    "breastfeeding",
+    "heart_bp_awareness",
+    "food_allergies",
+    "anaemia_awareness",
+    "disability_adapted",
+}
+
 
 @dataclass(frozen=True)
 class BMIInputs:
@@ -293,8 +359,120 @@ class FitnessCalculators:
         }
 
     @staticmethod
+    def calculate_calories(raw: dict[str, Any] | None) -> dict[str, Any]:
+        """Compute an educational daily energy reference range with strict safety guardrails."""
+        data = raw if isinstance(raw, dict) else {}
+        bmi_inputs = parse_bmi_inputs(data)
+
+        age_group = str(data.get("age_group") or "adult")
+        if age_group not in {"child", "teenager", "adult", "older_adult", "unspecified"}:
+            age_group = "adult"
+
+        gender = str(data.get("gender") or "unspecified").lower()
+        if gender not in {"female", "male", "other", "unspecified"}:
+            gender = "unspecified"
+
+        occ_key = str(data.get("occupation_activity") or data.get("activity_level") or "light").lower()
+        if occ_key not in CALORIE_OCCUPATION_FACTORS:
+            occ_key = "light"
+        occ_cfg = CALORIE_OCCUPATION_FACTORS[occ_key]
+
+        contexts = [str(c) for c in (data.get("health_contexts") or []) if isinstance(c, str)]
+        extra_condition = str(data.get("health_condition") or "").strip().lower()
+        if extra_condition and extra_condition != "general_healthy_eating" and extra_condition not in contexts:
+            contexts.append(extra_condition)
+
+        age_midpoints = {
+            "child": 8,
+            "teenager": 15,
+            "adult": 32,
+            "older_adult": 68,
+            "unspecified": 32,
+        }
+        age_years = age_midpoints[age_group]
+
+        used_metrics = (
+            bmi_inputs.weight_kg is not None
+            and bmi_inputs.height_cm is not None
+            and age_group not in {"child", "teenager"}
+        )
+
+        if used_metrics:
+            # Mifflin-St Jeor reference equation
+            base = (10.0 * bmi_inputs.weight_kg) + (6.25 * bmi_inputs.height_cm) - (5.0 * age_years)
+            if gender == "male":
+                bmr = base + 5.0
+            elif gender == "female":
+                bmr = base - 161.0
+            else:
+                bmr = base - 78.0
+
+            tdee = bmr * occ_cfg["mult"]
+            # Safe educational floor (never recommend dangerous restriction)
+            safe_floor = 1250 if gender == "female" else 1400
+            center = max(safe_floor + 150, int(round(tdee / 50.0) * 50))
+            min_kcal = max(safe_floor, center - 150)
+            max_kcal = center + 150
+            method_label = "Mifflin-St Jeor + Activity Factor (Educational Reference)"
+        else:
+            band_group = "adult" if age_group == "unspecified" else age_group
+            band = AGE_BAND_CALORIE_REFERENCES.get(band_group, AGE_BAND_CALORIE_REFERENCES["adult"])
+            min_kcal, max_kcal = band.get(occ_key, band["light"])
+            if gender == "female" and band_group in {"adult", "older_adult", "teenager"}:
+                min_kcal = max(1350, min_kcal - 150)
+                max_kcal = max(min_kcal + 250, max_kcal - 150)
+            elif gender == "male" and band_group in {"adult", "older_adult", "teenager"}:
+                min_kcal += 100
+                max_kcal += 150
+            center = int(round(((min_kcal + max_kcal) / 2.0) / 50.0) * 50)
+            method_label = "ICMR-NIN / Public-Health Age & Activity Reference Band"
+
+        # Pregnancy / breastfeeding educational note (never restrictive)
+        maternal_note = None
+        if "pregnancy" in contexts or "pregnancy_complications" in contexts:
+            maternal_note = (
+                "Pregnancy increases energy and micronutrient needs (especially in 2nd and 3rd trimesters). "
+                "Never restrict calories during pregnancy; follow your obstetrician or Registered Dietitian."
+            )
+        elif "breastfeeding" in contexts:
+            maternal_note = (
+                "Breastfeeding typically requires extra nourishing energy and fluids. "
+                "Focus on nutrient-dense home meals and consult your healthcare team if unsure."
+            )
+
+        sensitive_matched = [c for c in contexts if c in SENSITIVE_CALORIE_CONTEXTS]
+        requires_clinical = len(sensitive_matched) > 0
+
+        clinical_reminder = None
+        if requires_clinical:
+            clinical_reminder = (
+                "Because you selected a medical or sensitive health context (such as diabetes, kidney health, "
+                "heart/BP, anaemia, food allergies, pregnancy, or breastfeeding), please consult a Registered "
+                "Dietitian or qualified healthcare professional rather than treating this estimate as an "
+                "individualised therapeutic diet."
+            )
+
+        return {
+            "min_kcal": min_kcal,
+            "max_kcal": max_kcal,
+            "midpoint_kcal": center,
+            "used_metrics": used_metrics,
+            "method_label": method_label,
+            "occupation_label": occ_cfg["label"],
+            "age_group": age_group,
+            "gender": gender,
+            "requires_clinical_guidance": requires_clinical,
+            "clinical_reminder": clinical_reminder,
+            "maternal_note": maternal_note,
+            "educational_disclaimer": (
+                "Educational daily energy estimate only (NOT a medical prescription, therapeutic diet, "
+                "or weight-loss guarantee). Never attempt severe calorie restriction."
+            ),
+        }
+
+    @staticmethod
     def evaluate(raw: dict[str, Any] | None) -> dict[str, Any]:
-        """Unified helper returning both BMI and Exercise Duration references."""
+        """Unified helper returning BMI, Exercise Duration, and Calorie references."""
         payload = raw if isinstance(raw, dict) else {}
         return {
             "privacy_notice": (
@@ -302,4 +480,5 @@ class FitnessCalculators:
             ),
             "bmi_reference": FitnessCalculators.calculate_bmi(payload),
             "exercise_duration": FitnessCalculators.calculate_exercise_duration(payload),
+            "calorie_reference": FitnessCalculators.calculate_calories(payload),
         }

@@ -537,6 +537,37 @@ body {
   color: var(--brand-primary);
 }
 
+.food-visual-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-soft);
+}
+
+.food-visual-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.24s ease;
+}
+
+.item-card:hover .food-visual-img {
+  transform: scale(1.03);
+}
+
+.card-action-row {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
 .slot-kicker {
   font-size: 0.76rem;
   text-transform: uppercase;
@@ -833,9 +864,129 @@ body {
   color: var(--brand-primary);
 }
 
+/* Calorie Meter & Daily Food Intake Tracker */
+.calorie-dashboard {
+  margin-bottom: 1.25rem;
+}
+
+.calorie-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.calorie-ref-panel,
+.calorie-log-panel {
+  background: #fcfdfc;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.calorie-ref-panel h3,
+.calorie-log-panel h3 {
+  margin: 0 0 0.7rem;
+  font-size: 1rem;
+  color: var(--brand-primary);
+}
+
+.calorie-meter-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.calorie-meter-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.calorie-ref-summary {
+  text-align: right;
+}
+
+.calorie-gauge-track {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: #e3ece7;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+
+.calorie-gauge-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand-secondary);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.calorie-gauge-fill.in-range {
+  background: #1f7a52;
+}
+
+.calorie-gauge-fill.above-range {
+  background: var(--brand-accent);
+}
+
+.meal-breakdown-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.meal-mini-tile {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 0.35rem 0.45rem;
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.meal-mini-tile span {
+  display: block;
+  color: var(--text-muted);
+}
+
+.meal-mini-tile strong {
+  color: var(--brand-primary);
+}
+
+.log-entry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.log-remove-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.76rem;
+}
+
+.log-remove-btn:hover {
+  background: var(--bg-soft);
+  color: var(--text-main);
+}
+
 @media (max-width: 980px) {
   .profile-grid,
   .calculators-grid,
+  .calorie-grid,
   .timer-grid,
   .boundaries-grid {
     grid-template-columns: 1fr;
@@ -846,6 +997,7 @@ body {
   .form-row-2,
   .form-row-3,
   .timer-metrics-row,
+  .meal-breakdown-row,
   .bmi-scale-bar {
     grid-template-columns: 1fr;
   }

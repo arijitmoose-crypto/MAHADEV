@@ -10,6 +10,38 @@
 
   const PREFS_STORAGE_KEY = "mahadev_wellness_profile_v2";
   const ACTIVITY_LOG_SESSION_KEY = "mahadev_today_exercise_log_v1";
+  const CALORIE_LOG_SESSION_KEY = "mahadev_today_calorie_log_v1";
+
+  const KNOWN_FOOD_IMAGE_IDS = new Set([
+    "idli_sambar",
+    "ragi_millets_south",
+    "rasam_curd_rice",
+    "coconut_groundnut_chutney",
+    "wheat_chapati_dal",
+    "sarson_saag_greens",
+    "rajma_chana_north",
+    "curd_chaas_dairy",
+    "muri_puffed_rice_chana",
+    "panta_bhat_fermented_rice",
+    "posto_sesame_gourds",
+    "east_fish_lentil_jhol",
+    "jowar_bajra_bhakri",
+    "thepla_khichdi_usal",
+    "ne_rice_leafy_beans",
+    "ne_soybeans_fermented",
+    "boiled_eggs_bhurji",
+    "seasonal_local_fruits",
+    "sattu_nimbu_hydration",
+    "sprouted_moong_salad",
+    "custom",
+    "substitution",
+  ]);
+
+  const FALLBACK_FOOD_SVG_URI =
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250"><rect width="400" height="250" rx="14" fill="#ecf3ef"/><circle cx="200" cy="125" r="65" fill="#ffffff"/><circle cx="200" cy="125" r="48" fill="#d3dfd9"/></svg>'
+    );
 
   const state = {
     options: null,
@@ -32,6 +64,8 @@
       completedNotified: false,
     },
     activityLog: [],
+    calorieLog: [],
+    calorieReference: null,
   };
 
   function defaultPreferences() {
@@ -67,6 +101,22 @@
       health_contexts: [],
       season: "all_season",
     };
+  }
+
+  function createFoodVisual(foodId, altText) {
+    const safeId = KNOWN_FOOD_IMAGE_IDS.has(foodId) ? foodId : "custom";
+    const wrap = el("div", "food-visual-wrap");
+    const img = el("img", "food-visual-img");
+    img.src = `/static/images/foods/${safeId}.svg`;
+    img.alt = altText || "Regional Indian food illustration";
+    img.loading = "lazy";
+    img.addEventListener("error", () => {
+      if (img.src !== FALLBACK_FOOD_SVG_URI) {
+        img.src = FALLBACK_FOOD_SVG_URI;
+      }
+    });
+    wrap.appendChild(img);
+    return wrap;
   }
 
   /* ---------- DOM Utilities ---------- */
@@ -146,9 +196,27 @@
     }
   }
 
+  function loadCalorieLog() {
+    try {
+      const raw = window.sessionStorage.getItem(CALORIE_LOG_SESSION_KEY);
+      state.calorieLog = raw ? JSON.parse(raw) : [];
+    } catch (_err) {
+      state.calorieLog = [];
+    }
+  }
+
+  function saveCalorieLog() {
+    try {
+      window.sessionStorage.setItem(CALORIE_LOG_SESSION_KEY, JSON.stringify(state.calorieLog));
+    } catch (_err) {
+      // ignore
+    }
+  }
+
   /* ---------- Initialization ---------- */
   async function init() {
     loadActivityLog();
+    loadCalorieLog();
     bindEvents();
 
     try {
@@ -168,11 +236,13 @@
       syncFormFromPrefs();
       renderEducationTab();
       renderActivityLog();
+      renderCalorieMeterUI();
       updateTimerMetricsUI();
 
       await refreshAllRecommendations();
       await runDurationCalculator();
       await runBMICalculator();
+      await runCalorieCalculator();
     } catch (err) {
       setStatus(`Initialization error: ${err.message}`);
     }
@@ -248,6 +318,20 @@
     });
 
     refreshAvailableFoodsChecklist();
+
+    const calFoodSel = document.getElementById("cal-food-select");
+    if (calFoodSel) {
+      clearNode(calFoodSel);
+      (state.options.catalog_foods || []).forEach((f) => {
+        const opt = el(
+          "option",
+          "",
+          `${f.name} (~${f.approx_calories || 200} kcal · ${f.serving_label || "1 serving"})`
+        );
+        opt.value = f.id;
+        calFoodSel.appendChild(opt);
+      });
+    }
   }
 
   function populateStates(country, selectedState = "") {
@@ -463,6 +547,7 @@
     renderExerciseGuideTab();
     renderDailyPlannerTab();
     renderLocalExplorerTab();
+    await runCalorieCalculator();
   }
 
   function updateProfileSummaryPill() {
@@ -510,10 +595,14 @@
       const meal = fg.meals[slotKey];
       if (!meal) return;
       const card = el("article", "item-card");
+      const primaryItem = (meal.items && meal.items[0]) || {};
+      card.appendChild(createFoodVisual(primaryItem.id || "custom", `${meal.title} visual`));
       card.appendChild(el("span", "slot-kicker", slotKey.toUpperCase()));
       card.appendChild(el("h3", "", meal.title));
 
+      let mealApproxKcal = 0;
       (meal.items || []).forEach((item) => {
+        mealApproxKcal += Number(item.approx_calories || 200);
         const badgeRow = el("div", "badge-row");
         badgeRow.appendChild(
           el(
@@ -522,6 +611,7 @@
             item.data_status_label
           )
         );
+        badgeRow.appendChild(el("span", "badge badge-neutral", `~${item.approx_calories || 200} kcal`));
         card.appendChild(badgeRow);
         if (item.nutritional_role) {
           card.appendChild(el("p", "muted-text", `${item.name}: ${item.nutritional_role}`));
@@ -537,6 +627,21 @@
         const altNames = meal.alternatives.map((a) => a.name).join(" · ");
         card.appendChild(el("p", "muted-text", `Local alternatives: ${altNames}`));
       }
+
+      const actionRow = el("div", "card-action-row");
+      const logBtn = el("button", "btn btn-secondary btn-sm", "+ Log to Calorie Meter");
+      logBtn.type = "button";
+      logBtn.addEventListener("click", () => {
+        logFoodToCalorieMeter({
+          name: meal.title,
+          calories: mealApproxKcal || 250,
+          mealSlot: slotKey,
+          portion: 1,
+          servingLabel: primaryItem.serving_label || "1 meal serving",
+        });
+      });
+      actionRow.appendChild(logBtn);
+      card.appendChild(actionRow);
 
       mealsGrid.appendChild(card);
     });
@@ -677,6 +782,165 @@
       launchInLiveTimer(res.activity_id, res.target_minutes);
     });
     box.appendChild(launchBtn);
+  }
+
+  /* ---------- Educational Calorie Meter & Food Intake Tracker ---------- */
+  async function runCalorieCalculator() {
+    const unit = document.getElementById("bmi-unit")?.value || "metric";
+    const genderSel = document.getElementById("cal-gender");
+    const occSel = document.getElementById("cal-occupation");
+    const condSel = document.getElementById("cal-health-condition");
+
+    const checkedHealth = Array.from(
+      document.querySelectorAll('input[name="health_contexts"]:checked')
+    ).map((c) => c.value);
+    const activeAgeGroup = document.getElementById("pref-age-group")?.value || state.preferences.age_group || "adult";
+
+    const payload = {
+      age_group: activeAgeGroup,
+      gender: genderSel ? genderSel.value : "unspecified",
+      occupation_activity: occSel ? occSel.value : state.preferences.activity_level || "light",
+      health_condition: condSel ? condSel.value : "general_healthy_eating",
+      health_contexts: checkedHealth.length > 0 ? checkedHealth : state.preferences.health_contexts || [],
+      unit_system: unit,
+    };
+
+    if (unit === "imperial") {
+      payload.weight_lbs = document.getElementById("bmi-weight-lbs")?.value || "";
+      payload.height_ft = document.getElementById("bmi-height-ft")?.value || "";
+      payload.height_in = document.getElementById("bmi-height-in")?.value || "";
+    } else {
+      payload.weight_kg = document.getElementById("bmi-weight-kg")?.value || "";
+      payload.height_cm = document.getElementById("bmi-height-cm")?.value || "";
+    }
+
+    const res = await fetchJSON("/api/calculate-calories", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+
+    state.calorieReference = res;
+    const outBox = document.getElementById("calorie-ref-result");
+    if (outBox) {
+      clearNode(outBox);
+      outBox.appendChild(
+        el(
+          "strong",
+          "",
+          `Educational Daily Energy Estimate: ${res.min_kcal.toLocaleString()} – ${res.max_kcal.toLocaleString()} kcal / day`
+        )
+      );
+      const badges = el("div", "badge-row");
+      badges.appendChild(el("span", "badge badge-regional", res.method_label));
+      badges.appendChild(el("span", "badge badge-neutral", res.occupation_label));
+      outBox.appendChild(badges);
+
+      outBox.appendChild(el("div", "why-box", res.educational_disclaimer));
+      if (res.maternal_note) {
+        outBox.appendChild(el("div", "item-clinical-note", res.maternal_note));
+      }
+      if (res.clinical_reminder) {
+        outBox.appendChild(el("div", "item-clinical-note", res.clinical_reminder));
+      }
+    }
+
+    renderCalorieMeterUI();
+  }
+
+  function logFoodToCalorieMeter({ name, calories, mealSlot, portion, servingLabel }) {
+    const safePortion = Math.max(0.25, Number(portion) || 1);
+    const baseKcal = Math.max(5, Number(calories) || 0);
+    const totalKcal = Math.round(baseKcal * safePortion);
+
+    state.calorieLog.unshift({
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      name: String(name || "Regional Food"),
+      calories: totalKcal,
+      mealSlot: ["breakfast", "lunch", "dinner", "snack"].includes(mealSlot) ? mealSlot : "lunch",
+      portion: safePortion,
+      servingLabel: servingLabel || "1 serving",
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    });
+    saveCalorieLog();
+    renderCalorieMeterUI();
+    setStatus(`Logged ${name} (${safePortion}x, ~${totalKcal} kcal) to Calorie Meter.`);
+  }
+
+  function renderCalorieMeterUI() {
+    const totalEl = document.getElementById("cal-consumed-total");
+    const badgeEl = document.getElementById("cal-ref-range-badge");
+    const fillEl = document.getElementById("cal-gauge-fill");
+    const trackEl = document.getElementById("cal-gauge-track");
+    const statusEl = document.getElementById("cal-gauge-status");
+    const listEl = document.getElementById("calorie-food-log-list");
+    if (!totalEl || !fillEl || !listEl) return;
+
+    const mealTotals = { breakfast: 0, lunch: 0, dinner: 0, snack: 0 };
+    let totalConsumed = 0;
+    state.calorieLog.forEach((entry) => {
+      const kcal = Number(entry.calories) || 0;
+      totalConsumed += kcal;
+      if (Object.prototype.hasOwnProperty.call(mealTotals, entry.mealSlot)) {
+        mealTotals[entry.mealSlot] += kcal;
+      }
+    });
+
+    totalEl.textContent = `${totalConsumed.toLocaleString()} kcal`;
+    document.getElementById("cal-meal-breakfast").textContent = `${mealTotals.breakfast} kcal`;
+    document.getElementById("cal-meal-lunch").textContent = `${mealTotals.lunch} kcal`;
+    document.getElementById("cal-meal-dinner").textContent = `${mealTotals.dinner} kcal`;
+    document.getElementById("cal-meal-snack").textContent = `${mealTotals.snack} kcal`;
+
+    const ref = state.calorieReference || { min_kcal: 1900, max_kcal: 2300, midpoint_kcal: 2100 };
+    badgeEl.textContent = `${ref.min_kcal.toLocaleString()} – ${ref.max_kcal.toLocaleString()} kcal`;
+
+    const pct = Math.min(100, Math.round((totalConsumed / Math.max(1, ref.max_kcal)) * 100));
+    fillEl.style.width = `${pct}%`;
+    trackEl.setAttribute("aria-valuenow", String(pct));
+    fillEl.classList.remove("in-range", "above-range");
+
+    if (totalConsumed === 0) {
+      statusEl.textContent = "Log a meal or snack to view your educational daily intake progress.";
+    } else if (totalConsumed < ref.min_kcal) {
+      statusEl.textContent = `${(ref.min_kcal - totalConsumed).toLocaleString()} kcal below the lower educational reference band—nourish comfortably across meals.`;
+    } else if (totalConsumed <= ref.max_kcal) {
+      fillEl.classList.add("in-range");
+      statusEl.textContent = "Within your educational daily energy reference range.";
+    } else {
+      fillEl.classList.add("above-range");
+      statusEl.textContent = `${(totalConsumed - ref.max_kcal).toLocaleString()} kcal above the reference band (educational estimate only; needs vary by day).`;
+    }
+
+    clearNode(listEl);
+    if (state.calorieLog.length === 0) {
+      listEl.appendChild(
+        el("div", "empty-state", "No foods logged yet today. Use '+ Log to Calorie Meter' on any food card or add one above.")
+      );
+      return;
+    }
+
+    state.calorieLog.forEach((entry) => {
+      const row = el("div", "log-entry");
+      const top = el("div", "log-entry-row");
+      top.appendChild(el("strong", "", `${entry.name} (${entry.calories} kcal)`));
+      const rmBtn = el("button", "log-remove-btn", "Remove");
+      rmBtn.type = "button";
+      rmBtn.addEventListener("click", () => {
+        state.calorieLog = state.calorieLog.filter((item) => item.id !== entry.id);
+        saveCalorieLog();
+        renderCalorieMeterUI();
+      });
+      top.appendChild(rmBtn);
+      row.appendChild(top);
+      row.appendChild(
+        el(
+          "div",
+          "muted-text",
+          `${entry.mealSlot.toUpperCase()} · ${entry.portion}x (${entry.servingLabel}) · ${entry.timestamp}`
+        )
+      );
+      listEl.appendChild(row);
+    });
   }
 
   /* ---------- Live Individual Exercise Timer & Step Counter ---------- */
@@ -912,6 +1176,7 @@
     clearNode(subsGrid);
     (le.smart_substitutions || []).forEach((sub) => {
       const card = el("article", "item-card");
+      card.appendChild(createFoodVisual("substitution", `${sub.local_alternative} local substitution visual`));
       card.appendChild(el("span", "slot-kicker", `Instead of: ${sub.unavailable_or_costly}`));
       card.appendChild(el("h3", "", `Try Local: ${sub.local_alternative}`));
       card.appendChild(el("div", "why-box", sub.nutritional_comparison));
@@ -922,6 +1187,7 @@
 
   function createExplorerCard(food, isUserAvail) {
     const card = el("article", "item-card");
+    card.appendChild(createFoodVisual(food.id || "custom", `${food.name} visual`));
     card.appendChild(el("h3", "", food.name));
     if (food.local_names) card.appendChild(el("div", "muted-text", food.local_names));
     const badges = el("div", "badge-row");
@@ -931,9 +1197,28 @@
     if (food.budget_tier) {
       badges.appendChild(el("span", "badge badge-neutral", food.budget_tier.replace("_", " ")));
     }
+    if (food.approx_calories) {
+      badges.appendChild(el("span", "badge badge-neutral", `~${food.approx_calories} kcal`));
+    }
     card.appendChild(badges);
     card.appendChild(el("div", "why-box", food.why_in_explorer));
     if (food.preparation_ideas) card.appendChild(el("p", "", `Prep: ${food.preparation_ideas}`));
+
+    const actionRow = el("div", "card-action-row");
+    const logBtn = el("button", "btn btn-secondary btn-sm", "+ Log to Calorie Meter");
+    logBtn.type = "button";
+    logBtn.addEventListener("click", () => {
+      const slot = (food.meal_slots && food.meal_slots[0]) || "lunch";
+      logFoodToCalorieMeter({
+        name: food.name,
+        calories: food.approx_calories || 200,
+        mealSlot: slot,
+        portion: 1,
+        servingLabel: food.serving_label || "1 serving",
+      });
+    });
+    actionRow.appendChild(logBtn);
+    card.appendChild(actionRow);
     return card;
   }
 
@@ -1141,19 +1426,88 @@
     document.getElementById("bmi-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       await runBMICalculator();
-      setStatus("Educational BMI reference calculated (not stored on server).");
+      await runCalorieCalculator();
+      setStatus("Educational BMI & Daily Energy references calculated (not stored on server).");
     });
     document.getElementById("bmi-clear-btn").addEventListener("click", async () => {
       ["bmi-weight-kg", "bmi-height-cm", "bmi-weight-lbs", "bmi-height-ft", "bmi-height-in"].forEach((id) => {
         document.getElementById(id).value = "";
       });
       await runBMICalculator();
+      await runCalorieCalculator();
     });
 
     document.getElementById("duration-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       await runDurationCalculator();
       setStatus("Step & Exercise Duration reference updated.");
+    });
+
+    // Calorie Meter & Food Log controls
+    document.getElementById("calorie-ref-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await runCalorieCalculator();
+      setStatus("Educational daily energy reference updated.");
+    });
+    ["cal-gender", "cal-occupation", "cal-health-condition", "pref-age-group"].forEach((id) => {
+      const node = document.getElementById(id);
+      if (node) {
+        node.addEventListener("change", () => {
+          runCalorieCalculator();
+        });
+      }
+    });
+    document.getElementById("health-contexts-group").addEventListener("change", () => {
+      runCalorieCalculator();
+    });
+    document.getElementById("pref-activity-level").addEventListener("change", (e) => {
+      const calOcc = document.getElementById("cal-occupation");
+      if (calOcc && ["sedentary", "light", "moderate", "heavy_active"].includes(e.target.value)) {
+        calOcc.value = e.target.value;
+      }
+      runCalorieCalculator();
+    });
+
+    document.getElementById("calorie-log-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const customName = document.getElementById("cal-custom-name").value.trim();
+      const customKcal = Number(document.getElementById("cal-custom-kcal").value);
+      const mealSlot = document.getElementById("cal-meal-slot").value;
+      const portion = Number(document.getElementById("cal-portion-select").value) || 1;
+
+      if (customName && customKcal > 0) {
+        logFoodToCalorieMeter({
+          name: customName,
+          calories: customKcal,
+          mealSlot,
+          portion,
+          servingLabel: "custom serving",
+        });
+        document.getElementById("cal-custom-name").value = "";
+        document.getElementById("cal-custom-kcal").value = "";
+        return;
+      }
+
+      const foodId = document.getElementById("cal-food-select").value;
+      const foodObj = (state.options?.catalog_foods || []).find((f) => f.id === foodId);
+      if (!foodObj) {
+        setStatus("Select a regional food or enter a custom food name and calories.");
+        return;
+      }
+      logFoodToCalorieMeter({
+        name: foodObj.name,
+        calories: foodObj.approx_calories || 200,
+        mealSlot,
+        portion,
+        servingLabel: foodObj.serving_label || "1 serving",
+      });
+    });
+
+    document.getElementById("clear-calorie-log-btn").addEventListener("click", () => {
+      state.calorieLog = [];
+      saveCalorieLog();
+      renderCalorieMeterUI();
+      setStatus("Cleared today's calorie food log.");
     });
 
     // Live timer controls

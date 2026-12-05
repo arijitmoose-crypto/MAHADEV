@@ -96,6 +96,9 @@ def create_app(config_class: type[AppConfig] = AppConfig) -> Flask:
                         "id": f["id"],
                         "name": f["name"],
                         "macro_regions": f["macro_regions"],
+                        "category": f.get("category", "grains_millets"),
+                        "approx_calories": f.get("approx_calories", 200),
+                        "serving_label": f.get("serving_label", "1 serving"),
                         "diet_tags": f["diet_tags"],
                         "allergens": f.get("allergens", []),
                     }
@@ -190,6 +193,13 @@ def create_app(config_class: type[AppConfig] = AppConfig) -> Flask:
         if payload is not None and not isinstance(payload, dict):
             return jsonify({"error": "Exercise duration payload must be a JSON object."}), 400
         return jsonify(FitnessCalculators.calculate_exercise_duration(payload or {}))
+
+    @app.post("/api/calculate-calories")
+    def api_calculate_calories() -> Any:
+        payload = request.get_json(silent=True)
+        if payload is not None and not isinstance(payload, dict):
+            return jsonify({"error": "Calorie calculator payload must be a JSON object."}), 400
+        return jsonify(FitnessCalculators.calculate_calories(payload or {}))
 
     @app.post("/api/calculators/evaluate")
     def api_calculator_evaluate() -> Any:

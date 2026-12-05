@@ -421,6 +421,152 @@
         </article>
       </div>
 
+      <!-- Educational Calorie Meter & Food Intake Tracker -->
+      <article id="calorie-meter-card" class="card calorie-dashboard" aria-labelledby="calorie-meter-heading">
+        <div class="section-heading-row">
+          <div>
+            <h2 id="calorie-meter-heading" class="card-section-title">Educational Calorie Meter &amp; Daily Food Intake Tracker</h2>
+            <p class="muted-text">
+              Explore an educational daily energy reference range and log regional Indian foods in your browser session.
+            </p>
+          </div>
+          <button type="button" id="clear-calorie-log-btn" class="btn btn-ghost btn-sm">
+            Clear Today's Log
+          </button>
+        </div>
+
+        <div class="calorie-grid">
+          <!-- Left: Educational Daily Energy Reference -->
+          <div class="calorie-ref-panel">
+            <h3>1. Estimated Daily Energy Reference (Educational)</h3>
+            <form id="calorie-ref-form" class="stacked-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="cal-gender">Gender (Optional)</label>
+                  <select id="cal-gender">
+                    <option value="unspecified" selected>Skip / Prefer not to say</option>
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                    <option value="other">Other / Non-binary</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="cal-occupation">Occupation &amp; Daily Activity</label>
+                  <select id="cal-occupation">
+                    <option value="sedentary">Sedentary / Office Worker</option>
+                    <option value="student">Student / Studying</option>
+                    <option value="light" selected>Light Daily Activity</option>
+                    <option value="homemaker">Homemaker / Household Active</option>
+                    <option value="moderate">Active / Gym User</option>
+                    <option value="heavy_active">Farmer / Manual Labourer</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="cal-health-condition">Health / Condition Awareness (Optional)</label>
+                <select id="cal-health-condition">
+                  <option value="general_healthy_eating" selected>General Healthy Eating</option>
+                  <option value="diabetes_awareness">Diabetes Awareness</option>
+                  <option value="heart_bp_awareness">Heart / BP Awareness</option>
+                  <option value="anaemia_awareness">Anaemia Awareness</option>
+                  <option value="kidney_awareness">Kidney Health Awareness</option>
+                  <option value="pregnancy">Pregnancy</option>
+                  <option value="breastfeeding">Breastfeeding</option>
+                  <option value="healthy_ageing">Healthy Ageing</option>
+                  <option value="child_adolescent_growth">Childhood / Adolescent Growth</option>
+                  <option value="food_allergies">Food Allergies</option>
+                </select>
+              </div>
+
+              <p class="muted-text">
+                Uses your Age Group, Health Contexts, and optional Weight/Height from the Profile or BMI fields if entered.
+              </p>
+
+              <div class="calc-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Update Daily Energy Reference</button>
+              </div>
+            </form>
+
+            <div id="calorie-ref-result" class="calc-output"></div>
+          </div>
+
+          <!-- Right: Interactive Daily Calorie Meter & Food Log -->
+          <div class="calorie-log-panel">
+            <h3>2. Daily Calorie Meter &amp; Food Log</h3>
+
+            <div class="calorie-meter-box">
+              <div class="calorie-meter-header">
+                <div>
+                  <span class="metric-label">Consumed Today</span>
+                  <span id="cal-consumed-total" class="metric-value">0 kcal</span>
+                </div>
+                <div class="calorie-ref-summary">
+                  <span class="metric-label">Educational Reference</span>
+                  <span id="cal-ref-range-badge" class="badge badge-regional">1,900 – 2,300 kcal</span>
+                </div>
+              </div>
+
+              <div class="calorie-gauge-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cal-gauge-track">
+                <div id="cal-gauge-fill" class="calorie-gauge-fill" style="width: 0%;"></div>
+              </div>
+              <p id="cal-gauge-status" class="muted-text">Log a meal or snack to view your educational daily intake progress.</p>
+
+              <div class="meal-breakdown-row">
+                <div class="meal-mini-tile"><span>Breakfast</span><strong id="cal-meal-breakfast">0 kcal</strong></div>
+                <div class="meal-mini-tile"><span>Lunch</span><strong id="cal-meal-lunch">0 kcal</strong></div>
+                <div class="meal-mini-tile"><span>Dinner</span><strong id="cal-meal-dinner">0 kcal</strong></div>
+                <div class="meal-mini-tile"><span>Snacks</span><strong id="cal-meal-snack">0 kcal</strong></div>
+              </div>
+            </div>
+
+            <form id="calorie-log-form" class="stacked-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="cal-food-select">Pick Regional Indian Food</label>
+                  <select id="cal-food-select"></select>
+                </div>
+                <div class="form-field">
+                  <label for="cal-meal-slot">Meal Slot</label>
+                  <select id="cal-meal-slot">
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="dinner">Dinner</option>
+                    <option value="snack">Snack</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-3">
+                <div class="form-field">
+                  <label for="cal-portion-select">Portion Size</label>
+                  <select id="cal-portion-select">
+                    <option value="0.5">0.5 serving</option>
+                    <option value="1" selected>1 serving</option>
+                    <option value="1.5">1.5 servings</option>
+                    <option value="2">2 servings</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="cal-custom-name">Or Custom Food Name</label>
+                  <input type="text" id="cal-custom-name" maxlength="60" placeholder="Optional custom food">
+                </div>
+                <div class="form-field">
+                  <label for="cal-custom-kcal">Approx. kcal (per serving)</label>
+                  <input type="number" id="cal-custom-kcal" min="10" max="2500" step="5" placeholder="e.g., 220">
+                </div>
+              </div>
+
+              <div class="calc-actions">
+                <button type="submit" class="btn btn-primary btn-sm">+ Log to Calorie Meter</button>
+              </div>
+            </form>
+
+            <div id="calorie-food-log-list" class="activity-log-list"></div>
+          </div>
+        </div>
+      </article>
+
       <!-- Live Individual Exercise Timer & Today's Activity Log -->
       <article class="card timer-dashboard" aria-labelledby="live-timer-heading">
         <div class="section-heading-row">

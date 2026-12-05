@@ -176,3 +176,52 @@ def test_privacy_and_geolocation_fallbacks(client):
 
     geo_bad = client.post("/api/location/resolve", json={"latitude": "bad"}).get_json()
     assert geo_bad["fallback_used"] is True
+
+
+def test_calorie_calculator_food_visuals_and_no_ai_mentions(client):
+    import os
+    import re
+
+    # 1. Calorie calculator without height/weight (age + occupation reference band)
+    band_res = client.post(
+        "/api/calculate-calories",
+        json={"age_group": "adult", "occupation_activity": "sedentary", "gender": "unspecified"},
+    ).get_json()
+    assert band_res["used_metrics"] is False
+    assert band_res["min_kcal"] >= 1250
+    assert band_res["max_kcal"] > band_res["min_kcal"]
+    assert "educational" in band_res["educational_disclaimer"].lower()
+    assert band_res["requires_clinical_guidance"] is False
+
+    # 2. Calorie calculator with metrics and sensitive health context
+    metric_res = client.post(
+        "/api/calculate-calories",
+        json={
+            "age_group": "adult",
+            "gender": "female",
+            "unit_system": "metric",
+            "weight_kg": 60,
+            "height_cm": 162,
+            "occupation_activity": "moderate",
+            "health_contexts": ["diabetes_awareness"],
+        },
+    ).get_json()
+    assert metric_res["used_metrics"] is True
+    assert metric_res["min_kcal"] >= 1250
+    assert metric_res["requires_clinical_guidance"] is True
+    assert "registered dietitian" in metric_res["clinical_reminder"].lower()
+
+    # 3. Options expose approx_calories and every food has a local SVG visual
+    options = client.get("/api/options").get_json()
+    foods_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "static", "images", "foods")
+    for food in options["catalog_foods"]:
+        assert food["approx_calories"] > 0
+        assert food["serving_label"]
+        svg_path = os.path.join(foods_dir, f"{food['id']}.svg")
+        assert os.path.isfile(svg_path), f"Missing SVG visual for {food['id']}"
+    assert os.path.isfile(os.path.join(foods_dir, "custom.svg"))
+    assert os.path.isfile(os.path.join(foods_dir, "substitution.svg"))
+
+    # 4. Zero AI mentions in HTML or JS
+    html = client.get("/").get_data(as_text=True)
+    assert re.search(r"\bAI\b|artificial intelligence|llm", html, re.IGNORECASE) is None
