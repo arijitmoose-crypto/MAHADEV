@@ -3,36 +3,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ app_title }} – {{ app_subtitle }} | {{ brand_name }}</title>
+  <title>{{ brand_name }} – Your Health. Your Lifestyle. Your Future. | {{ app_title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <div class="brand-block">
-        <span class="brand-kicker">Powered by {{ brand_name }}</span>
-        <h1 class="brand-title">{{ app_title }}</h1>
-        <p class="brand-subtitle">{{ app_subtitle }}</p>
+  <!-- Top Utility & Accessibility Bar -->
+  <div class="utility-bar" role="region" aria-label="Accessibility and language controls">
+    <div class="container utility-bar-inner">
+      <div class="utility-brand-tagline">
+        <span><strong>{{ brand_name }}</strong> · Your Health. Your Lifestyle. Your Future.</span>
       </div>
-      <div class="header-actions">
-        <div id="profile-summary-pill" class="status-pill" aria-live="polite">
-          Profile: General View (All fields optional)
+      <div class="utility-controls">
+        <div class="a11y-group" role="group" aria-label="Text size controls">
+          <span class="utility-label" data-i18n="text_size">Text:</span>
+          <button type="button" id="font-dec-btn" class="a11y-btn" aria-label="Decrease text size" title="Decrease text size">A-</button>
+          <button type="button" id="font-reset-btn" class="a11y-btn" aria-label="Reset text size" title="Reset text size">Reset</button>
+          <button type="button" id="font-inc-btn" class="a11y-btn" aria-label="Increase text size" title="Increase text size">A+</button>
         </div>
-        <button
-          type="button"
-          id="toggle-profile-btn"
-          class="btn btn-secondary"
-          aria-expanded="true"
-          aria-controls="profile-panel"
-        >
-          Hide / Edit Profile
+        <button type="button" id="contrast-toggle-btn" class="a11y-btn" aria-pressed="false">
+          High Contrast
         </button>
+        <button type="button" id="read-aloud-btn" class="a11y-btn" aria-pressed="false">
+          Read Aloud
+        </button>
+        <div class="lang-select-wrap">
+          <label for="ui-language-select" class="sr-only">Select interface language</label>
+          <select id="ui-language-select" class="lang-select" aria-label="Interface language">
+            <option value="en" selected>English</option>
+            <option value="hi">हिन्दी (Hindi Labels)</option>
+            <option value="bn">বাংলা (Bengali Labels)</option>
+            <option value="ta">தமிழ் (Tamil Labels)</option>
+          </select>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header & Navigation -->
+  <header class="site-header" id="top-home">
+    <div class="container header-inner">
+      <a href="#top-home" class="brand-lockup" aria-label="MAHADEV HEALTH CARE Home">
+        <span class="brand-logo-svg" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="12" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+            <path d="M21 10H27V18H35V24H27V32H21V24H13V18H21V10Z" fill="#FFFFFF" fill-opacity="0.95"/>
+            <path d="M9 28H15L18.5 21L22.5 34L26.5 23L29.5 28H39" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 11C35.5 11 38 13.5 38 17C34.5 17 32 14.5 32 11Z" fill="#34D399"/>
+          </svg>
+        </span>
+        <span class="brand-text-wrap">
+          <span class="brand-title">{{ brand_name }}</span>
+          <span class="brand-subtitle">{{ app_title }} · {{ app_subtitle }}</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        class="mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="primary-nav-drawer"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="hamburger-lines" aria-hidden="true"></span>
+        <span>Menu</span>
+      </button>
+
+      <nav id="primary-nav-drawer" class="primary-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#top-home" class="nav-link" data-i18n="nav_home">Home</a></li>
+          <li><a href="#about" class="nav-link" data-i18n="nav_about">About</a></li>
+          <li class="nav-dropdown">
+            <button type="button" class="nav-link nav-dropdown-btn" aria-expanded="false" aria-controls="health-topics-menu" data-i18n="nav_topics">
+              Health Topics ▾
+            </button>
+            <ul id="health-topics-menu" class="dropdown-menu" hidden>
+              <li><a href="#health-categories" data-topic-filter="all">All 14 Health Categories</a></li>
+              <li><a href="#health-categories" data-topic-filter="life_stages">Life Stages (Child, Women, Men, Senior)</a></li>
+              <li><a href="#health-categories" data-topic-filter="conditions">Heart, Diabetes &amp; Preventive Care</a></li>
+              <li><a href="#health-categories" data-topic-filter="wellness">Nutrition, Fitness &amp; Mental Health</a></li>
+              <li><a href="#panel-health" data-jump-tab="health">11 Health-Need Guides</a></li>
+            </ul>
+          </li>
+          <li><a href="#pregnancy-care" class="nav-link" data-i18n="nav_pregnancy">Pregnancy</a></li>
+          <li><a href="#athlete-health" class="nav-link" data-i18n="nav_athlete">Athlete Health</a></li>
+          <li><a href="#my-food-my-fitness" class="nav-link" data-i18n="nav_nutrition">Nutrition</a></li>
+          <li><a href="#my-food-my-fitness" class="nav-link" data-i18n="nav_fitness">Fitness</a></li>
+          <li><a href="#interactive-workspace" class="nav-link nav-link-pill" data-i18n="nav_guide">Food &amp; Fitness Guide</a></li>
+          <li><a href="#contact" class="nav-link" data-i18n="nav_contact">Contact</a></li>
+        </ul>
+
+        <div class="nav-search-wrap">
+          <label for="global-search-input" class="sr-only">Search health topics, regional foods, or guides</label>
+          <input
+            type="search"
+            id="global-search-input"
+            class="nav-search-input"
+            placeholder="Search topics, foods, fitness..."
+            autocomplete="off"
+          >
+        </div>
+      </nav>
     </div>
   </header>
 
+  <!-- Educational Boundary Strip -->
   <div class="safety-strip" role="region" aria-label="Educational scope and data integrity notice">
     <div class="container safety-strip-inner">
       <p>
@@ -47,7 +127,183 @@
     </div>
   </div>
 
+  <!-- Hero Section -->
+  <section class="hero-section" aria-labelledby="hero-heading">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2L14.5 9.5H22L16 14L18.5 21.5L12 17L5.5 21.5L8 14L2 9.5H9.5L12 2Z" fill="#20A879"/>
+          </svg>
+          <span>{{ brand_name }} · Public Health &amp; Wellness Literacy</span>
+        </div>
+        <h1 id="hero-heading" class="hero-title" data-i18n="hero_title">
+          Better Health Begins With Better Awareness.
+        </h1>
+        <p class="hero-subtitle" data-i18n="hero_subtitle">
+          Explore health education, nutrition, fitness and lifestyle guidance designed for every stage of life.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#health-categories" class="btn btn-primary btn-lg" data-i18n="cta_explore_topics">
+            Explore Health Topics
+          </a>
+          <a href="#interactive-workspace" class="btn btn-emerald btn-lg" data-i18n="cta_discover_food_fitness">
+            Discover My Food and Fitness
+          </a>
+        </div>
+        <div class="hero-highlights">
+          <div class="hero-chip">14 Health Education Categories</div>
+          <div class="hero-chip">Regional Indian Food Explorer</div>
+          <div class="hero-chip">BMI, Calorie Meter &amp; Live Timer</div>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <svg class="hero-illustration" viewBox="0 0 520 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#EAF6FF"/>
+              <stop offset="100%" stop-color="#DCFCE7"/>
+            </linearGradient>
+          </defs>
+          <rect x="20" y="20" width="480" height="360" rx="28" fill="url(#heroGrad)" stroke="#CBD5E1" stroke-width="1.5"/>
+          <circle cx="430" cy="85" r="55" fill="#087F8C" fill-opacity="0.10"/>
+          <circle cx="90" cy="315" r="65" fill="#20A879" fill-opacity="0.12"/>
+          <!-- Central Wellness Card -->
+          <rect x="95" y="70" width="330" height="250" rx="20" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <rect x="122" y="96" width="58" height="58" rx="14" fill="#087F8C"/>
+          <path d="M146 110H156V120H166V130H156V140H146V130H136V120H146V110Z" fill="#FFFFFF"/>
+          <rect x="196" y="102" width="165" height="14" rx="7" fill="#142D4E"/>
+          <rect x="196" y="126" width="120" height="10" rx="5" fill="#64748B" fill-opacity="0.45"/>
+          <!-- Heartbeat Line -->
+          <rect x="122" y="174" width="276" height="62" rx="12" fill="#EAF6FF"/>
+          <path d="M140 206H188L204 184L222 224L242 192L258 206H380" stroke="#087F8C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Nutrition & Fitness Pills -->
+          <rect x="122" y="254" width="130" height="44" rx="12" fill="#ECFDF5" stroke="#A7F3D0"/>
+          <circle cx="146" cy="276" r="10" fill="#20A879"/>
+          <rect x="165" y="271" width="70" height="10" rx="5" fill="#065F46"/>
+          <rect x="268" y="254" width="130" height="44" rx="12" fill="#EFF6FF" stroke="#BFDBFE"/>
+          <circle cx="292" cy="276" r="10" fill="#2563EB"/>
+          <rect x="311" y="271" width="70" height="10" rx="5" fill="#1E40AF"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive 14-Card Health Category Grid -->
+  <section id="health-categories" class="section-block" aria-labelledby="categories-heading">
+    <div class="container">
+      <div class="section-intro-row">
+        <div>
+          <span class="section-kicker">Health Education Library</span>
+          <h2 id="categories-heading" class="section-title" data-i18n="categories_heading">
+            14 Essential Health &amp; Lifestyle Categories
+          </h2>
+          <p class="muted-text">
+            Filter by topic or use the search bar above to explore general public-health literacy and launch personalized guidance.
+          </p>
+        </div>
+        <div class="category-filter-pills" role="group" aria-label="Filter health categories">
+          <button type="button" class="filter-pill active" data-cat-filter="all">All (14)</button>
+          <button type="button" class="filter-pill" data-cat-filter="life_stages">Life Stages</button>
+          <button type="button" class="filter-pill" data-cat-filter="conditions">Conditions &amp; Prevention</button>
+          <button type="button" class="filter-pill" data-cat-filter="wellness">Food, Fitness &amp; Mind</button>
+        </div>
+      </div>
+
+      <div id="health-categories-grid" class="categories-grid"></div>
+      <div id="health-categories-empty" class="empty-state" hidden>
+        No health categories match your current search. Clear the search box or choose "All (14)" to view every topic.
+      </div>
+    </div>
+  </section>
+
+  <!-- Prominent "MY FOOD, MY FITNESS" Feature Showcase -->
+  <section id="my-food-my-fitness" class="section-block showcase-section" aria-labelledby="showcase-heading">
+    <div class="container">
+      <div class="showcase-header">
+        <span class="section-kicker">Interactive Guidance Engine</span>
+        <h2 id="showcase-heading" class="section-title" data-i18n="showcase_title">
+          Discover What Your Body Needs.
+        </h2>
+        <p class="showcase-lead" data-i18n="showcase_subtitle">
+          Explore educational food and exercise suggestions based on your location, lifestyle, food habits and local availability.
+        </p>
+      </div>
+
+      <div class="showcase-cards-grid">
+        <!-- Card A: MY FOOD -->
+        <article class="showcase-card showcase-food">
+          <div class="showcase-card-top">
+            <span class="showcase-badge badge-emerald">Card A · MY FOOD</span>
+            <i data-lucide="utensils" class="lucide-icon" aria-hidden="true"></i>
+          </div>
+          <h3>Regional Indian Nutrition &amp; Local Availability</h3>
+          <p class="muted-text">
+            Curated across South, North, East, West, and Northeast India with honest nutritional roles and budget-friendly staples.
+          </p>
+          <ul class="showcase-list">
+            <li>Regional Indian staples &amp; local seasonal foods</li>
+            <li>Vegetarian, Vegan, Eggetarian, Non-Vegetarian &amp; Jain options</li>
+            <li>Allergy exclusions &amp; "Foods Available Near You" mode</li>
+            <li>Educational Calorie Meter &amp; Smart Local Substitutions</li>
+          </ul>
+          <div class="showcase-actions">
+            <button type="button" id="showcase-launch-food" class="btn btn-emerald">
+              Open Food Guide &amp; Explorer
+            </button>
+          </div>
+        </article>
+
+        <!-- Card B: MY FITNESS -->
+        <article class="showcase-card showcase-fitness">
+          <div class="showcase-card-top">
+            <span class="showcase-badge badge-blue">Card B · MY FITNESS</span>
+            <i data-lucide="activity" class="lucide-icon" aria-hidden="true"></i>
+          </div>
+          <h3>Safety-First Movement &amp; Activity Calculators</h3>
+          <p class="muted-text">
+            Adapted movement education matched to your daily routine, available space, equipment, and comfort level.
+          </p>
+          <ul class="showcase-list">
+            <li>Beginner exercise &amp; sedentary desk-break routines</li>
+            <li>Athlete training education &amp; recovery awareness</li>
+            <li>Pregnancy gentle movement &amp; senior citizen balance</li>
+            <li>BMI Reference, Step Calculator &amp; Live Exercise Timer</li>
+          </ul>
+          <div class="showcase-actions">
+            <button type="button" id="showcase-launch-fitness" class="btn btn-royal">
+              Open Exercise Guide &amp; Timer
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULL EXISTING INTERACTIVE WORKSPACE (100% Preserved) -->
   <main id="main-content" class="container main-shell">
+    <div id="interactive-workspace" class="workspace-banner">
+      <div>
+        <span class="section-kicker">Personalized Interactive Workspace</span>
+        <h2 class="section-title">{{ app_title }} – {{ app_subtitle }}</h2>
+      </div>
+      <div class="header-actions">
+        <div id="profile-summary-pill" class="status-pill workspace-pill" aria-live="polite">
+          Profile: General View (All fields optional)
+        </div>
+        <button
+          type="button"
+          id="toggle-profile-btn"
+          class="btn btn-secondary"
+          aria-expanded="true"
+          aria-controls="profile-panel"
+        >
+          Hide / Edit Profile
+        </button>
+      </div>
+    </div>
+
     <!-- Interactive Profile & Controls Panel -->
     <section id="profile-panel" class="profile-panel" aria-labelledby="profile-heading">
       <div class="panel-header">
@@ -436,7 +692,6 @@
         </div>
 
         <div class="calorie-grid">
-          <!-- Left: Educational Daily Energy Reference -->
           <div class="calorie-ref-panel">
             <h3>1. Estimated Daily Energy Reference (Educational)</h3>
             <form id="calorie-ref-form" class="stacked-form" novalidate>
@@ -491,7 +746,6 @@
             <div id="calorie-ref-result" class="calc-output"></div>
           </div>
 
-          <!-- Right: Interactive Daily Calorie Meter & Food Log -->
           <div class="calorie-log-panel">
             <h3>2. Daily Calorie Meter &amp; Food Log</h3>
 
@@ -670,19 +924,249 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>{{ app_title }} – {{ app_subtitle }}</strong> · Powered by <strong>{{ brand_name }}</strong>
+  <!-- Dedicated Pregnancy Care Feature Section -->
+  <section id="pregnancy-care" class="section-block pregnancy-section" aria-labelledby="pregnancy-heading">
+    <div class="container pregnancy-grid">
+      <div class="pregnancy-visual">
+        <svg viewBox="0 0 420 340" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Respectful maternal and pregnancy wellness illustration">
+          <rect width="420" height="340" rx="24" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.5"/>
+          <circle cx="210" cy="170" r="115" fill="#F0FDF4"/>
+          <circle cx="210" cy="170" r="85" fill="#FCE7F3" fill-opacity="0.7"/>
+          <path d="M210 105C228 105 242 119 242 137C242 155 228 169 210 169C192 169 178 155 178 137C178 119 192 105 210 105Z" fill="#087F8C" fill-opacity="0.88"/>
+          <path d="M162 248C162 204 184 182 210 182C236 182 258 204 258 248" fill="#20A879" fill-opacity="0.25" stroke="#087F8C" stroke-width="3" stroke-linecap="round"/>
+          <path d="M196 218C203 211 217 211 224 218C228 222 228 230 210 242C192 230 192 222 196 218Z" fill="#E11D48" fill-opacity="0.75"/>
+          <rect x="34" y="24" width="175" height="30" rx="15" fill="#EAF6FF"/>
+          <text x="50" y="43" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#087F8C">Obstetric Care First</text>
+        </svg>
+      </div>
+
+      <div class="pregnancy-content">
+        <span class="section-kicker">Maternal Health Literacy</span>
+        <h2 id="pregnancy-heading" class="section-title">Pregnancy Care &amp; Postpartum Education</h2>
         <p class="muted-text">
-          Educational wellness &amp; physical-activity literacy only. Never diagnoses, prescribes, or
-          replaces qualified healthcare, dietetic, obstetric, or adapted-movement professionals.
+          Gentle, food-safe nutrition and obstetric-cleared movement awareness across every stage. Always coordinate antenatal supplements and activity with your obstetrician or midwife.
+        </p>
+
+        <div class="trimester-tabs" role="tablist" aria-label="Pregnancy trimester guides">
+          <button type="button" class="trimester-tab active" role="tab" aria-selected="true" data-trimester="t1">1st Trimester</button>
+          <button type="button" class="trimester-tab" role="tab" aria-selected="false" data-trimester="t2">2nd Trimester</button>
+          <button type="button" class="trimester-tab" role="tab" aria-selected="false" data-trimester="t3">3rd Trimester</button>
+          <button type="button" class="trimester-tab" role="tab" aria-selected="false" data-trimester="pp">Postpartum</button>
+        </div>
+
+        <article id="trimester-detail-card" class="trimester-card"></article>
+
+        <div class="section-cta-row">
+          <button type="button" id="pregnancy-apply-profile-btn" class="btn btn-primary btn-sm">
+            Load Pregnancy View in Interactive Guide
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Athlete Health Feature Section -->
+  <section id="athlete-health" class="section-block athlete-section" aria-labelledby="athlete-heading">
+    <div class="container">
+      <div class="athlete-header-grid">
+        <div>
+          <span class="section-kicker">Sports &amp; Active Performance Literacy</span>
+          <h2 id="athlete-heading" class="section-title">Athlete Health &amp; Training Education</h2>
+          <p class="muted-text">
+            Practical sports nutrition, hydration, progressive conditioning, and recovery literacy grounded in whole regional Indian foods—never unverified supplements or unsafe extremes.
+          </p>
+          <div class="section-cta-row">
+            <button type="button" id="athlete-apply-profile-btn" class="btn btn-royal btn-sm">
+              Load Athlete View in Interactive Guide
+            </button>
+          </div>
+        </div>
+        <div class="athlete-visual" aria-hidden="true">
+          <svg viewBox="0 0 380 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="380" height="200" rx="20" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+            <circle cx="95" cy="100" r="56" fill="#2563EB" fill-opacity="0.12"/>
+            <path d="M55 128L95 72L135 112L175 64L215 104" stroke="#2563EB" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="295" cy="95" r="46" fill="#20A879" fill-opacity="0.16"/>
+            <path d="M272 95L288 111L320 79" stroke="#20A879" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="athlete-cards-grid">
+        <article class="athlete-card">
+          <h3>Strength &amp; Conditioning</h3>
+          <p>Progressive bodyweight, resistance band, or gym strength with dedicated warm-up, joint control, and rest days between intense sessions.</p>
+        </article>
+        <article class="athlete-card">
+          <h3>Endurance &amp; Hydration</h3>
+          <p>Steady aerobic pacing, pre- and post-training water or nimbu-pani/chaas hydration, and heat-safety awareness for outdoor Indian training.</p>
+        </article>
+        <article class="athlete-card">
+          <h3>Mobility &amp; Recovery</h3>
+          <p>Post-session cool-down stretching, 7–9 hours of restorative sleep, and respecting soreness or joint pain signals early.</p>
+        </article>
+        <article class="athlete-card">
+          <h3>Regional Sports Nutrition</h3>
+          <p>Whole-food protein &amp; complex carbs: ragi, jowar, dal, roasted chana, sattu, eggs/fish (if non-veg), curd, and seasonal fruits.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section-block about-section" aria-labelledby="about-heading">
+    <div class="container about-grid">
+      <div>
+        <span class="section-kicker">Our Educational Mission</span>
+        <h2 id="about-heading" class="section-title">About {{ brand_name }}</h2>
+        <p>
+          <strong>{{ brand_name }}</strong> (<em>"Your Health. Your Lifestyle. Your Future."</em>) is a public-health and wellness literacy platform built to make practical nutrition, regional Indian food diversity, and safe physical activity accessible to every household.
+        </p>
+        <p class="muted-text">
+          We respect cultural traditions, local budgets, kitchen setups, and individual health contexts—while maintaining clear clinical boundaries: this platform educates, never diagnoses or prescribes.
         </p>
       </div>
-      <div class="footer-meta">Curated Reference Mode · Zero Invented Prices/Stock</div>
+      <div class="about-pillars">
+        <div class="pillar-tile">
+          <h3>Public-Health Grounded</h3>
+          <p>Aligned with WHO &amp; ICMR-NIN dietary diversity and movement principles.</p>
+        </div>
+        <div class="pillar-tile">
+          <h3>Privacy-Respecting</h3>
+          <p>Height, weight, and food/activity logs stay ephemeral in your browser session.</p>
+        </div>
+        <div class="pillar-tile">
+          <h3>Honest Data Provenance</h3>
+          <p>Zero invented market prices, zero fake stock claims, and zero unverified promises.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="section-block contact-section" aria-labelledby="contact-heading">
+    <div class="container contact-grid">
+      <div class="contact-info-card">
+        <span class="section-kicker">Reach Out</span>
+        <h2 id="contact-heading" class="section-title">Contact &amp; Feedback</h2>
+        <p class="muted-text">
+          For educational workshops, community feedback, or regional food suggestions, reach our team using the details below. (For personal medical emergencies or diagnoses, please contact a qualified clinician.)
+        </p>
+        <ul class="contact-details-list">
+          <li><strong>Address:</strong> [Your Institution / Clinic Address Placeholder]</li>
+          <li><strong>Email:</strong> [contact@mahadevhealthcare-edu.example]</li>
+          <li><strong>Phone:</strong> [+91-00000-00000]</li>
+        </ul>
+      </div>
+
+      <form id="contact-inquiry-form" class="card contact-form-card" novalidate>
+        <h3>Send an Educational Inquiry</h3>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="contact-name">Your Name</label>
+            <input type="text" id="contact-name" required maxlength="80" placeholder="Enter your name">
+          </div>
+          <div class="form-field">
+            <label for="contact-email">Email Address</label>
+            <input type="email" id="contact-email" required maxlength="100" placeholder="you@example.com">
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="contact-topic">Topic</label>
+          <select id="contact-topic">
+            <option value="general">General Health Education</option>
+            <option value="regional_food">Regional Food Suggestion</option>
+            <option value="accessibility">Accessibility &amp; Language Feedback</option>
+            <option value="community">Community / School Workshop</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="contact-message">Message</label>
+          <textarea id="contact-message" rows="3" required maxlength="500" placeholder="Write your message..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Inquiry</button>
+        <div id="contact-form-status" class="live-status" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Multi-Column Professional Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col-brand">
+        <div class="footer-logo-row">
+          <svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="12" fill="#087F8C"/>
+            <path d="M21 10H27V18H35V24H27V32H21V24H13V18H21V10Z" fill="#FFFFFF"/>
+            <path d="M9 28H15L18.5 21L22.5 34L26.5 23L29.5 28H39" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <strong>{{ brand_name }}</strong>
+            <div class="footer-tagline">MAHADEV HEALTH CARE – Your Health. Your Lifestyle. Your Future.</div>
+          </div>
+        </div>
+        <p class="muted-text">
+          Public-health nutrition, regional Indian food diversity, and safety-first movement literacy for every stage of life.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Health Education</h4>
+        <ul class="footer-links">
+          <li><a href="#health-categories">14 Health Categories</a></li>
+          <li><a href="#pregnancy-care">Pregnancy &amp; Postpartum</a></li>
+          <li><a href="#athlete-health">Athlete Health</a></li>
+          <li><a href="#interactive-workspace">MY FOOD, MY FITNESS</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Accessibility &amp; Language</h4>
+        <p class="muted-text">Use the top bar for Text Size, High Contrast, Read Aloud, and Language toggles.</p>
+        <div class="footer-a11y-actions">
+          <button type="button" id="footer-privacy-btn" class="btn btn-outline btn-sm">Privacy Policy</button>
+          <a href="#top-home" class="btn btn-ghost btn-sm">Back to Top ↑</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul class="footer-links">
+          <li>[Your Institution / Clinic Address Placeholder]</li>
+          <li>[contact@mahadevhealthcare-edu.example]</li>
+          <li>[+91-00000-00000]</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p class="footer-disclaimer">
+        <strong>Medical &amp; Educational Disclaimer:</strong> Information on {{ brand_name }} is strictly for general health education and wellness literacy. It never diagnoses, treats, prescribes, or replaces qualified physicians, Registered Dietitians, obstetricians, or adapted-movement specialists.
+      </p>
+      <p class="footer-copy">© 2026 {{ brand_name }}. Curated Reference Mode · Zero Invented Prices/Stock.</p>
     </div>
   </footer>
 
+  <!-- Privacy Policy Modal -->
+  <div id="privacy-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="privacy-modal-title">Privacy &amp; Data Handling Policy</h3>
+        <button type="button" id="close-privacy-modal" class="btn btn-ghost btn-sm" aria-label="Close privacy policy">✕</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>1. Ephemeral Biometrics:</strong> Optional height and weight inputs for BMI and daily energy estimation are processed ephemerally and are never written to disk or server databases.</p>
+        <p><strong>2. Local Session Logs:</strong> Today's Calorie Food Log and Exercise Activity Log are stored only in your browser's <code>sessionStorage</code> and can be cleared anytime.</p>
+        <p><strong>3. Optional Health Contexts:</strong> Sensitive health contexts remain temporary for your current visit unless you explicitly opt in to remember them on your device.</p>
+        <p><strong>4. Explicit Location Permission:</strong> Browser geolocation is only requested when you click "Use My Location".</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
   <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
 </body>
 </html>

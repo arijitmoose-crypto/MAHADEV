@@ -138,6 +138,16 @@
     if (node) node.textContent = msg;
   }
 
+  function showToast(msg) {
+    const box = document.getElementById("toast-container");
+    if (!box || !msg) return;
+    const item = el("div", "toast-item", msg);
+    box.appendChild(item);
+    window.setTimeout(() => {
+      if (item.parentNode) item.parentNode.removeChild(item);
+    }, 3400);
+  }
+
   function formatHMS(totalSeconds) {
     const sec = Math.max(0, Math.floor(totalSeconds));
     const h = String(Math.floor(sec / 3600)).padStart(2, "0");
@@ -238,6 +248,7 @@
       renderActivityLog();
       renderCalorieMeterUI();
       updateTimerMetricsUI();
+      initPlatformEnhancements();
 
       await refreshAllRecommendations();
       await runDurationCalculator();
@@ -1547,6 +1558,586 @@
         }
       });
     });
+  }
+
+  /* ---------- Platform Enhancements: 14-Card Grid, Pregnancy Tabs, A11y & Navigation ---------- */
+  const HEALTH_CATEGORIES_14 = [
+    {
+      id: "pregnancy_care",
+      title: "Pregnancy Care",
+      group: "life_stages",
+      accent: "#e11d48",
+      icon: "heart-handshake",
+      summary: "Food-safe cooked meals, folate/iron-rich regional foods, and obstetric-cleared gentle movement.",
+      detail: "Highlights freshly cooked home meals, avoiding unpasteurized or raw items, and consulting your obstetrician for antenatal supplements and safe activity.",
+      targetSection: "#pregnancy-care",
+      lifestyle: "pregnant_people",
+      healthTopic: "pregnancy",
+    },
+    {
+      id: "athlete_health",
+      title: "Athlete Health",
+      group: "life_stages",
+      accent: "#2563eb",
+      icon: "trophy",
+      summary: "Energy-dense whole grains, pulses, hydration pacing, strength conditioning, and recovery sleep.",
+      detail: "Focuses on steady carbohydrate-protein pairing (ragi, bajra, dal, sattu, eggs/fish where taken), heat hydration, and rest days—never unverified powders.",
+      targetSection: "#athlete-health",
+      lifestyle: "athletes",
+      healthTopic: "sports_nutrition",
+    },
+    {
+      id: "child_health",
+      title: "Child Health",
+      group: "life_stages",
+      accent: "#087f8c",
+      icon: "smile",
+      summary: "Colorful family meals, active play, iron/calcium-rich staples, and pediatric growth-chart care.",
+      detail: "Supports joyful eating habits and active play without adult dieting. Growth assessments belong with a pediatrician.",
+      lifestyle: "children",
+      healthTopic: "childhood_growth",
+      tab: "food",
+    },
+    {
+      id: "womens_health",
+      title: "Women's Health",
+      group: "life_stages",
+      accent: "#db2777",
+      icon: "sparkles",
+      summary: "Iron-rich leafy greens, vitamin C pairing, bone-supportive calcium, and lifelong strength.",
+      detail: "Pairs iron-rich pulses and greens with citrus/amla for absorption, plus ragi, sesame, and safe sunlight/weight-bearing movement.",
+      lifestyle: "homemakers",
+      healthTopic: "anaemia_awareness",
+      tab: "health",
+    },
+    {
+      id: "mens_health",
+      title: "Men's Health",
+      group: "life_stages",
+      accent: "#1d4ed8",
+      icon: "shield-check",
+      summary: "Heart-friendly fiber, balanced work-day energy, stress recovery, and regular movement.",
+      detail: "Encourages whole grains, pulses, vegetables, brisk walking or strength work, and routine preventive checkups.",
+      lifestyle: "office_workers",
+      healthTopic: "heart_health",
+      tab: "exercise",
+    },
+    {
+      id: "senior_health",
+      title: "Senior Citizen Health",
+      group: "life_stages",
+      accent: "#0f766e",
+      icon: "sun",
+      summary: "Easy-to-digest nourishing meals, hydration reminders, balance exercises, and joint comfort.",
+      detail: "Prioritizes gentle mobility, chair-supported strength, softer cooked dals/khichdi/curd, and regular medication-aware clinical checkups.",
+      lifestyle: "elderly_people",
+      healthTopic: "healthy_ageing",
+      tab: "exercise",
+    },
+    {
+      id: "mental_health",
+      title: "Mental Health",
+      group: "wellness",
+      accent: "#7c3aed",
+      icon: "brain",
+      summary: "Restorative sleep hygiene, mindful breathing, outdoor walking, and compassionate self-care.",
+      detail: "Highlights regular meal rhythms, screen wind-down, social connection, and seeking qualified mental health professionals when overwhelmed.",
+      tab: "planner",
+    },
+    {
+      id: "heart_health",
+      title: "Heart Health",
+      group: "conditions",
+      accent: "#dc2626",
+      icon: "heart-pulse",
+      summary: "Moderate salt awareness, fiber-rich millets & vegetables, and steady aerobic movement.",
+      detail: "Supports whole-food cooking with less excess salt and fried fats, alongside physician-guided blood pressure and lipid monitoring.",
+      healthTopic: "heart_health",
+      tab: "health",
+    },
+    {
+      id: "diabetes_awareness",
+      title: "Diabetes Awareness",
+      group: "conditions",
+      accent: "#d97706",
+      icon: "droplets",
+      summary: "Balanced portion pairing (fiber + protein + whole grain) and post-meal gentle walking.",
+      detail: "General literacy only: never replaces blood-sugar monitoring, prescribed medications, or a Registered Dietitian.",
+      healthTopic: "diabetes_education",
+      tab: "health",
+    },
+    {
+      id: "nutrition",
+      title: "Nutrition",
+      group: "wellness",
+      accent: "#20a879",
+      icon: "apple",
+      summary: "ICMR-NIN / WHO balanced plate principles using affordable local Indian staples.",
+      detail: "Combines seasonal vegetables, whole grains/millets, dals/pulses, and safe hydration tailored to your kitchen and budget.",
+      healthTopic: "general_healthy_eating",
+      tab: "food",
+    },
+    {
+      id: "fitness_exercise",
+      title: "Fitness and Exercise",
+      group: "wellness",
+      accent: "#2563eb",
+      icon: "dumbbell",
+      summary: "Warm-up, main movement, cool-down, step equivalents, and live exercise timer.",
+      detail: "Adapts to small indoor spaces, no-equipment routines, joint-sensitive options, and seated/adapted mobility.",
+      tab: "exercise",
+    },
+    {
+      id: "infectious_diseases",
+      title: "Infectious Diseases",
+      group: "conditions",
+      accent: "#087f8c",
+      icon: "shield-alert",
+      summary: "Safe drinking water, food hygiene, handwashing, and timely medical evaluation for fever.",
+      detail: "Emphasizes thorough cooking, clean produce washing, safe water storage, and prompt clinical care for persistent symptoms.",
+      tab: "health",
+      healthTopic: "general_healthy_eating",
+    },
+    {
+      id: "indian_food_explorer",
+      title: "Indian Food Explorer",
+      group: "wellness",
+      accent: "#059669",
+      icon: "map-pin",
+      summary: "South, North, East, West & Northeast Indian staples plus honest smart substitutions.",
+      detail: "Distinguishes foods you confirm as available near you from typical regional examples—without invented prices.",
+      tab: "explorer",
+    },
+    {
+      id: "preventive_healthcare",
+      title: "Preventive Healthcare",
+      group: "conditions",
+      accent: "#0284c7",
+      icon: "stethoscope",
+      summary: "Routine screenings, vaccinations, sleep, hydration, and early clinical checkups.",
+      detail: "Encourages proactive partnership with qualified physicians and public-health clinics before symptoms escalate.",
+      tab: "calculators",
+    },
+  ];
+
+  const PREGNANCY_TRIMESTERS = {
+    t1: {
+      title: "1st Trimester (Weeks 1–12): Gentle Nourishment & Hydration",
+      nutrition: "Small, frequent freshly cooked meals (idli, khichdi, dal-rice, roasted chana, seasonal fruit) to ease nausea, plus folate-rich greens and obstetric-prescribed folic acid.",
+      movement: "Light, conversational walking and gentle posture/breathing if cleared by your obstetrician.",
+      reminder: "Clinical Reminder: Schedule early antenatal visits and verify all supplements with your obstetrician.",
+    },
+    t2: {
+      title: "2nd Trimester (Weeks 13–27): Iron, Calcium & Steady Energy",
+      nutrition: "Focus on iron-rich dals/greens paired with vitamin C (lemon/amla/guava), pasteurized curd/chaas or ragi for calcium, and thoroughly cooked proteins.",
+      movement: "Comfortable daily walks, gentle prenatal mobility, and avoiding overheating or supine strain.",
+      reminder: "Clinical Reminder: Follow routine antenatal screening (including haemoglobin & glucose checks) with your doctor.",
+    },
+    t3: {
+      title: "3rd Trimester (Weeks 28–40): Smaller Frequent Meals & Comfort",
+      nutrition: "Fiber-rich whole grains, cooked vegetables, adequate safe water, and smaller evenly spaced meals to support comfort and baby growth.",
+      movement: "Short gentle walks, ankle/calf mobility, and seated relaxation as cleared by your obstetric team.",
+      reminder: "Clinical Reminder: Stop movement immediately and seek care upon dizziness, contractions, bleeding, or swelling.",
+    },
+    pp: {
+      title: "Postpartum & Breastfeeding: Rest, Hydration & Maternal Recovery",
+      nutrition: "Extra nourishing home meals (dal, khichdi, ragi, milk/curd if dairy-inclusive, nuts/seeds, seasonal produce) and steady hydration.",
+      movement: "Gradual return to gentle walking and pelvic/posture awareness only after medical clearance.",
+      reminder: "Clinical Reminder: Attend postnatal follow-ups and consult a Registered Dietitian or doctor for recovery needs.",
+    },
+  };
+
+  const UI_TRANSLATIONS = {
+    en: {
+      nav_home: "Home",
+      nav_about: "About",
+      nav_topics: "Health Topics ▾",
+      nav_pregnancy: "Pregnancy",
+      nav_athlete: "Athlete Health",
+      nav_nutrition: "Nutrition",
+      nav_fitness: "Fitness",
+      nav_guide: "Food & Fitness Guide",
+      nav_contact: "Contact",
+      hero_title: "Better Health Begins With Better Awareness.",
+      hero_subtitle: "Explore health education, nutrition, fitness and lifestyle guidance designed for every stage of life.",
+      cta_explore_topics: "Explore Health Topics",
+      cta_discover_food_fitness: "Discover My Food and Fitness",
+      categories_heading: "14 Essential Health & Lifestyle Categories",
+      showcase_title: "Discover What Your Body Needs.",
+      showcase_subtitle: "Explore educational food and exercise suggestions based on your location, lifestyle, food habits and local availability.",
+    },
+    hi: {
+      nav_home: "होम",
+      nav_about: "परिचय",
+      nav_topics: "स्वास्थ्य विषय ▾",
+      nav_pregnancy: "गर्भावस्था",
+      nav_athlete: "खिलाड़ी स्वास्थ्य",
+      nav_nutrition: "पोषण",
+      nav_fitness: "फिटनेस",
+      nav_guide: "भोजन और फिटनेस गाइड",
+      nav_contact: "संपर्क",
+      hero_title: "बेहतर स्वास्थ्य की शुरुआत बेहतर जागरूकता से होती है।",
+      hero_subtitle: "जीवन के हर चरण के लिए स्वास्थ्य शिक्षा, पोषण, फिटनेस और जीवनशैली मार्गदर्शन देखें।",
+      cta_explore_topics: "स्वास्थ्य विषय देखें",
+      cta_discover_food_fitness: "मेरा भोजन और फिटनेस जानें",
+      categories_heading: "14 आवश्यक स्वास्थ्य और जीवनशैली श्रेणियाँ",
+      showcase_title: "जानें आपके शरीर को क्या चाहिए।",
+      showcase_subtitle: "अपने स्थान, जीवनशैली, खान-पान और स्थानीय उपलब्धता के अनुसार शैक्षिक भोजन और व्यायाम सुझाव देखें।",
+    },
+    bn: {
+      nav_home: "হোম",
+      nav_about: "পরিচিতি",
+      nav_topics: "স্বাস্থ্য বিষয় ▾",
+      nav_pregnancy: "গর্ভাবস্থা",
+      nav_athlete: "ক্রীড়াবিদ স্বাস্থ্য",
+      nav_nutrition: "পুষ্টি",
+      nav_fitness: "ফিটনেস",
+      nav_guide: "খাদ্য ও ফিটনেস গাইড",
+      nav_contact: "যোগাযোগ",
+      hero_title: "সঠিক সচেতনতা থেকেই শুরু হয় সুস্থ জীবন।",
+      hero_subtitle: "জীবনের প্রতিটি ধাপের জন্য স্বাস্থ্য শিক্ষা, পুষ্টি, ফিটনেস এবং জীবনযাত্রার নির্দেশনা জানুন।",
+      cta_explore_topics: "স্বাস্থ্য বিষয় দেখুন",
+      cta_discover_food_fitness: "আমার খাদ্য ও ফিটনেস জানুন",
+      categories_heading: "১৪টি প্রয়োজনীয় স্বাস্থ্য ও জীবনধারা বিভাগ",
+      showcase_title: "আপনার শরীরের কী প্রয়োজন তা জানুন।",
+      showcase_subtitle: "আপনার অবস্থান, জীবনধারা, খাদ্যাভ্যাস এবং স্থানীয় প্রাপ্যতার উপর ভিত্তি করে শিক্ষামূলক খাদ্য ও ব্যায়ামের পরামর্শ দেখুন।",
+    },
+    ta: {
+      nav_home: "முகப்பு",
+      nav_about: "எங்களைப் பற்றி",
+      nav_topics: "சுகாதார தலைப்புகள் ▾",
+      nav_pregnancy: "கர்ப்பகால பராமரிப்பு",
+      nav_athlete: "விளையாட்டு நலம்",
+      nav_nutrition: "ஊட்டச்சத்து",
+      nav_fitness: "உடற்பயிற்சி",
+      nav_guide: "உணவு மற்றும் உடற்பயிற்சி",
+      nav_contact: "தொடர்பு",
+      hero_title: "சிறந்த ஆரோக்கியம் சிறந்த விழிப்புணர்வோடு தொடங்குகிறது.",
+      hero_subtitle: "வாழ்க்கையின் ஒவ்வொரு நிலைக்கும் ஏற்ற சுகாதார கல்வி, ஊட்டச்சத்து மற்றும் உடற்பயிற்சி வழிகாட்டுதலை அறியுங்கள்.",
+      cta_explore_topics: "சுகாதார தலைப்புகளை காண்க",
+      cta_discover_food_fitness: "என் உணவு மற்றும் உடற்பயிற்சி",
+      categories_heading: "14 முக்கிய சுகாதார மற்றும் வாழ்க்கைமுறை பிரிவுகள்",
+      showcase_title: "உங்கள் உடலுக்கு என்ன தேவை என்பதை அறியுங்கள்.",
+      showcase_subtitle: "உங்கள் இடம், வாழ்க்கைமுறை, உணவுப் பழக்கம் மற்றும் உள்ளூர் கிடைப்பதற்கு ஏற்ப கல்வி உணவு மற்றும் உடற்பயிற்சி பரிந்துரைகளைப் பாருங்கள்.",
+    },
+  };
+
+  let currentCategoryFilter = "all";
+  let currentSearchQuery = "";
+
+  function renderHealthCategoriesGrid() {
+    const grid = document.getElementById("health-categories-grid");
+    const emptyEl = document.getElementById("health-categories-empty");
+    if (!grid) return;
+    clearNode(grid);
+
+    const q = currentSearchQuery.trim().toLowerCase();
+    const filtered = HEALTH_CATEGORIES_14.filter((cat) => {
+      const matchGroup = currentCategoryFilter === "all" || cat.group === currentCategoryFilter;
+      const matchQuery =
+        !q ||
+        cat.title.toLowerCase().includes(q) ||
+        cat.summary.toLowerCase().includes(q) ||
+        cat.detail.toLowerCase().includes(q);
+      return matchGroup && matchQuery;
+    });
+
+    if (emptyEl) emptyEl.hidden = filtered.length > 0;
+
+    filtered.forEach((cat) => {
+      const card = el("article", "category-card");
+      card.style.setProperty("--cat-accent", cat.accent);
+
+      const head = el("div", "category-card-head");
+      const iconBox = el("span", "category-icon-box");
+      iconBox.setAttribute("aria-hidden", "true");
+      const iconEl = el("i");
+      iconEl.setAttribute("data-lucide", cat.icon);
+      iconBox.appendChild(iconEl);
+
+      const badge = el("span", "badge badge-neutral", cat.group.replace("_", " "));
+      head.append(iconBox, badge);
+      card.appendChild(head);
+
+      card.appendChild(el("h3", "", cat.title));
+      card.appendChild(el("p", "muted-text", cat.summary));
+
+      const detailBox = el("div", "category-detail-panel", cat.detail);
+      detailBox.hidden = true;
+      card.appendChild(detailBox);
+
+      const actions = el("div", "category-card-actions");
+      const toggleBtn = el("button", "btn btn-ghost btn-sm", "Read More");
+      toggleBtn.type = "button";
+      toggleBtn.setAttribute("aria-expanded", "false");
+      toggleBtn.addEventListener("click", () => {
+        const nextOpen = detailBox.hidden;
+        detailBox.hidden = !nextOpen;
+        toggleBtn.setAttribute("aria-expanded", String(nextOpen));
+        toggleBtn.textContent = nextOpen ? "Hide Details" : "Read More";
+      });
+
+      const exploreBtn = el("button", "btn btn-primary btn-sm", "Explore");
+      exploreBtn.type = "button";
+      exploreBtn.addEventListener("click", async () => {
+        if (cat.targetSection) {
+          document.querySelector(cat.targetSection)?.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+        if (cat.lifestyle) {
+          const lsSel = document.getElementById("pref-lifestyle");
+          if (lsSel) lsSel.value = cat.lifestyle;
+          await refreshAllRecommendations(true);
+        }
+        if (cat.healthTopic) {
+          state.activeHealthTopicId = cat.healthTopic;
+          renderEducationTab();
+        }
+        if (cat.tab) {
+          activateTab(cat.tab);
+        }
+        document.getElementById("interactive-workspace")?.scrollIntoView({ behavior: "smooth" });
+        showToast(`Opened ${cat.title} guidance.`);
+      });
+
+      actions.append(toggleBtn, exploreBtn);
+      card.appendChild(actions);
+      grid.appendChild(card);
+    });
+
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  }
+
+  function renderPregnancyTrimester(key) {
+    const card = document.getElementById("trimester-detail-card");
+    if (!card) return;
+    const data = PREGNANCY_TRIMESTERS[key] || PREGNANCY_TRIMESTERS.t1;
+    clearNode(card);
+    card.appendChild(el("h3", "", data.title));
+    card.appendChild(el("p", "", `Nutrition Focus: ${data.nutrition}`));
+    card.appendChild(el("p", "", `Safe Movement: ${data.movement}`));
+    card.appendChild(el("div", "item-clinical-note", data.reminder));
+  }
+
+  function applyLanguage(lang) {
+    const dict = UI_TRANSLATIONS[lang] || UI_TRANSLATIONS.en;
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      const key = node.getAttribute("data-i18n");
+      if (dict[key]) node.textContent = dict[key];
+    });
+  }
+
+  function initPlatformEnhancements() {
+    renderHealthCategoriesGrid();
+    renderPregnancyTrimester("t1");
+
+    // Category filter pills
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentCategoryFilter = pill.dataset.catFilter || "all";
+        renderHealthCategoriesGrid();
+      });
+    });
+
+    // Global search bar
+    const searchInput = document.getElementById("global-search-input");
+    if (searchInput) {
+      searchInput.addEventListener("input", (e) => {
+        currentSearchQuery = e.target.value || "";
+        renderHealthCategoriesGrid();
+      });
+    }
+
+    // Mobile drawer & Health Topics dropdown
+    const mobileBtn = document.getElementById("mobile-menu-toggle");
+    const navDrawer = document.getElementById("primary-nav-drawer");
+    if (mobileBtn && navDrawer) {
+      mobileBtn.addEventListener("click", () => {
+        const isOpen = navDrawer.classList.toggle("open");
+        mobileBtn.setAttribute("aria-expanded", String(isOpen));
+      });
+      navDrawer.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => {
+          navDrawer.classList.remove("open");
+          mobileBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    const dropBtn = document.querySelector(".nav-dropdown-btn");
+    const dropMenu = document.getElementById("health-topics-menu");
+    if (dropBtn && dropMenu) {
+      dropBtn.addEventListener("click", () => {
+        const nextOpen = dropMenu.hidden;
+        dropMenu.hidden = !nextOpen;
+        dropBtn.setAttribute("aria-expanded", String(nextOpen));
+      });
+      dropMenu.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+          dropMenu.hidden = true;
+          dropBtn.setAttribute("aria-expanded", "false");
+          if (link.dataset.topicFilter) {
+            currentCategoryFilter = link.dataset.topicFilter;
+            document.querySelectorAll(".filter-pill").forEach((p) => {
+              p.classList.toggle("active", p.dataset.catFilter === currentCategoryFilter);
+            });
+            renderHealthCategoriesGrid();
+          }
+          if (link.dataset.jumpTab) {
+            activateTab(link.dataset.jumpTab);
+          }
+        });
+      });
+    }
+
+    // Pregnancy trimester tabs & profile launchers
+    document.querySelectorAll(".trimester-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".trimester-tab").forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        renderPregnancyTrimester(tab.dataset.trimester);
+      });
+    });
+
+    document.getElementById("pregnancy-apply-profile-btn")?.addEventListener("click", async () => {
+      const lsSel = document.getElementById("pref-lifestyle");
+      if (lsSel) lsSel.value = "pregnant_people";
+      await refreshAllRecommendations(true);
+      activateTab("food");
+      document.getElementById("interactive-workspace")?.scrollIntoView({ behavior: "smooth" });
+      showToast("Loaded Pregnancy educational guidance.");
+    });
+
+    document.getElementById("athlete-apply-profile-btn")?.addEventListener("click", async () => {
+      const lsSel = document.getElementById("pref-lifestyle");
+      if (lsSel) lsSel.value = "athletes";
+      await refreshAllRecommendations(true);
+      activateTab("exercise");
+      document.getElementById("interactive-workspace")?.scrollIntoView({ behavior: "smooth" });
+      showToast("Loaded Athlete training & nutrition guidance.");
+    });
+
+    // Showcase launchers
+    document.getElementById("showcase-launch-food")?.addEventListener("click", () => {
+      activateTab("food");
+      document.getElementById("interactive-workspace")?.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("showcase-launch-fitness")?.addEventListener("click", () => {
+      activateTab("exercise");
+      document.getElementById("interactive-workspace")?.scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Accessibility: Font Size, High Contrast, Language, Read-Aloud
+    let fontPct = 100;
+    try {
+      fontPct = Number(window.localStorage.getItem("mahadev_font_pct")) || 100;
+      if (window.localStorage.getItem("mahadev_high_contrast") === "1") {
+        document.body.classList.add("high-contrast");
+        document.getElementById("contrast-toggle-btn")?.setAttribute("aria-pressed", "true");
+      }
+    } catch (_err) {
+      // ignore
+    }
+    document.documentElement.style.fontSize = `${fontPct}%`;
+
+    const setFontPct = (next) => {
+      fontPct = Math.max(88, Math.min(120, next));
+      document.documentElement.style.fontSize = `${fontPct}%`;
+      try {
+        window.localStorage.setItem("mahadev_font_pct", String(fontPct));
+      } catch (_err) {
+        // ignore
+      }
+    };
+    document.getElementById("font-dec-btn")?.addEventListener("click", () => setFontPct(fontPct - 6));
+    document.getElementById("font-reset-btn")?.addEventListener("click", () => setFontPct(100));
+    document.getElementById("font-inc-btn")?.addEventListener("click", () => setFontPct(fontPct + 6));
+
+    document.getElementById("contrast-toggle-btn")?.addEventListener("click", (e) => {
+      const active = document.body.classList.toggle("high-contrast");
+      e.currentTarget.setAttribute("aria-pressed", String(active));
+      try {
+        window.localStorage.setItem("mahadev_high_contrast", active ? "1" : "0");
+      } catch (_err) {
+        // ignore
+      }
+    });
+
+    document.getElementById("ui-language-select")?.addEventListener("change", (e) => {
+      applyLanguage(e.target.value);
+      showToast("Updated interface labels.");
+    });
+
+    const readBtn = document.getElementById("read-aloud-btn");
+    if (readBtn) {
+      readBtn.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          showToast("Read-Aloud is not supported in this browser.");
+          return;
+        }
+        if (window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+          readBtn.setAttribute("aria-pressed", "false");
+          readBtn.textContent = "Read Aloud";
+          return;
+        }
+        const heroTitle = document.getElementById("hero-heading")?.textContent || "";
+        const heroSub = document.querySelector(".hero-subtitle")?.textContent || "";
+        const utter = new SpeechSynthesisUtterance(`${heroTitle}. ${heroSub}`);
+        utter.onend = () => {
+          readBtn.setAttribute("aria-pressed", "false");
+          readBtn.textContent = "Read Aloud";
+        };
+        window.speechSynthesis.speak(utter);
+        readBtn.setAttribute("aria-pressed", "true");
+        readBtn.textContent = "Stop Audio";
+      });
+    }
+
+    // Contact inquiry form
+    document.getElementById("contact-inquiry-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("contact-name").value.trim();
+      const email = document.getElementById("contact-email").value.trim();
+      const msg = document.getElementById("contact-message").value.trim();
+      const statusEl = document.getElementById("contact-form-status");
+      if (!name || !email || !email.includes("@") || !msg) {
+        if (statusEl) statusEl.textContent = "Please enter your name, a valid email, and a message.";
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = `Thank you, ${name}. Your educational inquiry has been recorded locally (demo mode).`;
+      }
+      e.target.reset();
+      showToast("Inquiry validated and recorded.");
+    });
+
+    // Privacy modal
+    const modal = document.getElementById("privacy-modal");
+    document.getElementById("footer-privacy-btn")?.addEventListener("click", () => {
+      if (modal) modal.hidden = false;
+    });
+    document.getElementById("close-privacy-modal")?.addEventListener("click", () => {
+      if (modal) modal.hidden = true;
+    });
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) modal.hidden = true;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal && !modal.hidden) modal.hidden = true;
+    });
+
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
   }
 
   document.addEventListener("DOMContentLoaded", init);
